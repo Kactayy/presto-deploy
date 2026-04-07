@@ -47,3 +47,23 @@
   flex-direction: column;
   text-align: left;
 }
+
+#register-form > h1 {
+  text-align: center;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+#login-form > h1 {
+  text-align: center;
+}
+
+.auth-switch-link {
+  font-size: 0.8em;
+  color: #BBB;
+  text-align: center;
+}
