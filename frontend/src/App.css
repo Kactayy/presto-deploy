@@ -40,3 +40,10 @@
 .read-the-docs {
   color: #888;
 }
+
+
+#register-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
