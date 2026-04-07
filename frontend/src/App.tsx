@@ -29,8 +29,8 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route path="/" element={<p>dsfsd1</p>} />
-        <Route path="/register" element={<Register onRegisterSuccess={onAuth} />} />
-        <Route path="/login" element={<Login onLoginSuccess={onAuth} />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
     </AuthProvider>
   )

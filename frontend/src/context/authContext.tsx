@@ -1,12 +1,10 @@
 import axios from 'axios';
 import { useNavigate } from "react-router-dom";
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect, useContext } from 'react';
 import backendConfig from '../../backend.config.json';
 
 
-export const AuthContext = createContext();
-
-function AuthProvider({ children }) {
+export function AuthProvider({ children }) {
   const [token, setToken] = useState('');
 
   const navigate = useNavigate();
@@ -32,6 +30,18 @@ function AuthProvider({ children }) {
     const token = response.data.token;
     if (token) {
       onAuth(token);
+    } else {
+      alert("Issue registering.");
+    }
+  }
+
+  const submitLogin = async (body) => {
+    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/login`, body);
+    const token = response.data.token;
+    if (token) {
+      onAuth(token);
+    } else {
+      alert("Issue logging in.");
     }
   }
 
@@ -53,6 +63,7 @@ function AuthProvider({ children }) {
   const value = {
     onAuth,
     submitRegister,
+    submitLogin,
     logout,
   };
 
@@ -63,6 +74,14 @@ function AuthProvider({ children }) {
   );
 }
 
+type AuthContextType = {
+  onAuth: (token: string) => void;
+  submitRegister: (body: any) => Promise<void>;
+  submitLogin: (body: any) => Promise<void>;
+  logout: () => Promise<void>;
+};
+
+export const AuthContext = createContext<AuthContextType | null>(null);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
