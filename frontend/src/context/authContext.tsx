@@ -1,0 +1,73 @@
+import axios from 'axios';
+import { useNavigate } from "react-router-dom";
+import { createContext, useState, useEffect } from 'react';
+import backendConfig from '../../backend.config.json';
+
+
+export const AuthContext = createContext();
+
+function AuthProvider({ children }) {
+  const [token, setToken] = useState('');
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const maybeToken = localStorage.getItem('token');
+    if (maybeToken) {
+      setToken(maybeToken);
+    } else {
+      navigate('/login');
+    }
+  }, []);
+
+  function onAuth(gotToken) {
+    console.log(`we logged in to get token: `, gotToken);
+    localStorage.setItem('token', gotToken);
+    setToken(gotToken);
+    navigate('/');
+  }
+
+  const submitRegister = async (body) => {
+    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, body);
+    const token = response.data.token;
+    if (token) {
+      onAuth(token);
+    }
+  }
+
+  async function logout() {
+    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    if (response.status == 200) {
+      setToken(null);
+      localStorage.removeItem('token');
+      navigate('/login');
+    } else {
+      alert("Error logging out");
+    }
+  }
+
+  const value = {
+    onAuth,
+    submitRegister,
+    logout,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      { children }
+    </AuthContext.Provider>
+  );
+}
+
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};

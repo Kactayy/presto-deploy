@@ -2,6 +2,7 @@ import axios from 'axios';
 import { useState } from 'react';
 import { Link } from "react-router-dom";
 import backendConfig from '../../backend.config.json';
+import { useAuth } from '../context/authContext';
 
 
 function Register({ onRegisterSuccess }) {
@@ -9,18 +10,25 @@ function Register({ onRegisterSuccess }) {
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
 
+    const { submitRegister } = useAuth();
 
-    const register = async () => {
-        const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, {
-            email,
-            password,
-            name
-        });
-        const token = response.data.token;
-        if (token) {
-            onRegisterSuccess(token);
-        }
+    const registerBody = {
+        email,
+        password,
+        name,
     }
+
+    // const register = async () => {
+    //     const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, {
+    //         email,
+    //         password,
+    //         name
+    //     });
+    //     const token = response.data.token;
+    //     if (token) {
+    //         onRegisterSuccess(token);
+    //     }
+    // }
 
     return (
         <>
@@ -38,7 +46,7 @@ function Register({ onRegisterSuccess }) {
             <input type="password" id="register-password-confirm" placeholder="password123"></input>
 
             <p className="auth-switch-link">Or <Link to="/login">login</Link> instead</p>
-            <button id="register-submit" onClick={register}>Submit</button>
+            <button id="register-submit" onClick={submitRegister(registerBody)}>Submit</button>
         </>
     )
 }
