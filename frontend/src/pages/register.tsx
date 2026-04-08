@@ -7,6 +7,8 @@ function Register() {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const { submitRegister } = useAuth();
 
@@ -14,6 +16,31 @@ function Register() {
     email,
     password,
     name,
+  }
+
+  const doSubmitRegister = (e) => {
+    e.preventDefault();
+    if (email === "") {
+      setErrorMessage("Cannot have empty email.");
+      return;
+    }
+    if (name === "") {
+      setErrorMessage("Cannot have empty name.");
+      return;
+    }
+    if (password === "") {
+      setErrorMessage("Cannot have empty password.");
+      return;
+    }
+    if (!email.match(/.+\@.+\..+/)) {
+      setErrorMessage("Invalid email address format.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMessage("Invalid email address format.");
+      return;
+    }
+    submitRegister(registerBody)
   }
 
   // const register = async () => {
@@ -31,6 +58,7 @@ function Register() {
   return (
     <>
       <h1>Register</h1>
+      {errorMessage !== "" && <p className="error-text">{errorMessage}</p>}
       <p>Email</p>
       <input type="text" id="register-email" placeholder="example@domain.com" onChange={e => setEmail(e.target.value)} ></input>
 
@@ -41,10 +69,10 @@ function Register() {
       <input type="password" id="register-password" placeholder="password123" onChange={e => setPassword(e.target.value)}></input>
 
       <p>Confirm Password</p>
-      <input type="password" id="register-password-confirm" placeholder="password123"></input>
+      <input type="password" id="register-password-confirm" placeholder="password123" onChange={e => setConfirmPassword(e.target.value)}></input>
 
       <p className="auth-switch-link">Or <Link to="/login">login</Link> instead</p>
-      <button id="register-submit" onClick={() => submitRegister(registerBody)}>Submit</button>
+      <button id="register-submit" onClick={doSubmitRegister}>Submit</button>
     </>
   )
 }

@@ -75,6 +75,10 @@
   border: 2px solid #FFF;
 }
 
+.error-text {
+  color: rgb(225, 0, 0);
+}
+
 #register-form {
   display: flex;
   flex-direction: column;
