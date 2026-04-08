@@ -3,6 +3,7 @@ import './App.css';
 import axios from 'axios';
 import Register from './pages/register';
 import Login from './pages/login';
+import Home from './pages/home';
 import { useContext, useEffect, useState } from "react";
 import backendConfig from '../backend.config.json';
 import { AuthProvider, AuthContext } from "./context/authContext";
@@ -13,22 +14,15 @@ function App() {
 
   // console.log(`token: `, token);
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   useEffect(() => {
   }, []);
 
-  // function onAuth(gotToken) {
-  //   console.log(`we logged in to get token: `, gotToken);
-  //   localStorage.setItem('token', gotToken);
-  //   setToken(gotToken);
-  //   navigate('/');
-  // }
-
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<p>dsfsd1</p>} />
+        <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
       </Routes>
