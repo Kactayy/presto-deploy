@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const maybeToken = localStorage.getItem('token');
-    if (maybeToken) {
+    if (maybeToken !== '') {
       setToken(maybeToken);
     } else {
       navigate('/login');
@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
     console.log(`we logged in to get token: `, gotToken);
     localStorage.setItem('token', gotToken);
     setToken(gotToken);
-    navigate('/');
+    navigate('/dashboard');
   }
 
   const submitRegister = async (body) => {
@@ -46,13 +46,16 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, {
-      headers: {
-        'Authorization': `Bearer ${token}`
+    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/logout`, 
+      {},
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
       }
-    });
+    );
     if (response.status == 200) {
-      setToken(null);
+      setToken('');
       localStorage.removeItem('token');
       navigate('/login');
     } else {
@@ -61,6 +64,7 @@ export function AuthProvider({ children }) {
   }
 
   const value = {
+    token,
     onAuth,
     submitRegister,
     submitLogin,
@@ -75,6 +79,7 @@ export function AuthProvider({ children }) {
 }
 
 type AuthContextType = {
+  token : string;
   onAuth: (token: string) => void;
   submitRegister: (body: any) => Promise<void>;
   submitLogin: (body: any) => Promise<void>;

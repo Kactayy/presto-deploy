@@ -56,7 +56,7 @@ function Register() {
   // }
 
   return (
-    <>
+    <form id="login-form" onSubmit={doSubmitRegister}>
       <h1>Register</h1>
       {errorMessage !== "" && <p className="error-text">{errorMessage}</p>}
       <p>Email</p>
@@ -72,8 +72,8 @@ function Register() {
       <input type="password" id="register-password-confirm" placeholder="password123" onChange={e => setConfirmPassword(e.target.value)}></input>
 
       <p className="auth-switch-link">Or <Link to="/login">login</Link> instead</p>
-      <button id="register-submit" onClick={doSubmitRegister}>Submit</button>
-    </>
+      <button id="register-submit" className='form-submit'>Submit</button>
+    </form>
   )
 }
 

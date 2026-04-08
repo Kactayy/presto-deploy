@@ -1,6 +1,7 @@
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
+  width: 100vw;
+  height: 100vh;
+  /* margin: 0 auto; */
   padding: 2rem;
   text-align: center;
 }
@@ -75,24 +76,37 @@
   border: 2px solid #FFF;
 }
 
+/* Header */
+#header-component {
+  display: flex;
+  justify-content: space-between;
+  min-width: 100%;
+}
+
 .error-text {
   color: rgb(225, 0, 0);
 }
 
+/* register */
 #register-form {
   display: flex;
   flex-direction: column;
   text-align: left;
+  margin: auto;
+  max-width: 320px;
 }
 
 #register-form > h1 {
   text-align: center;
 }
 
+/* login page */
 #login-form {
   display: flex;
   flex-direction: column;
   text-align: left;
+  margin: auto;
+  max-width: 320px;
 }
 
 #login-form > h1 {
@@ -103,4 +117,16 @@
   font-size: 0.8em;
   color: #BBB;
   text-align: center;
+}
+
+.form-submit {
+  max-width: 128px;
+  margin: auto;
+}
+
+/* dashboard page */
+#dashboard-page {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
 }

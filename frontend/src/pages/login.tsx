@@ -58,7 +58,7 @@ function Login() {
       <input type="password" id="login-password" placeholder="password123" onChange={e => setPassword(e.target.value)}></input>
 
       <p className="auth-switch-link">Or <Link to="/register">register</Link> instead</p>
-      <button id="login-submit">Submit</button>
+      <button id="login-submit" className='form-submit'>Submit</button>
     </form>
   )
 }

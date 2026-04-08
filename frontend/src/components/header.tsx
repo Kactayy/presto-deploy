@@ -1,16 +1,19 @@
+import { useAuth } from '../context/authContext';
 
 
 function Header() {
-    return (
-        <>
-            <div id="header-left">
+  const { logout } = useAuth();
 
-            </div>
-            <div id="header-right">
-                
-            </div>
-        </>
-    )
+  return (
+    <div id="header-component">
+      <div id="header-left">
+
+      </div>
+      <div id="header-right">
+        <button className="auth-button" onClick={logout}>Logout</button>
+      </div>
+    </div>
+  )
 }
 
 export default Header
