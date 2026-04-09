@@ -11,7 +11,7 @@ import CreatePresentation from "../components/createPresentation";
 type Presentation = {
   name: string;
   description: string;
-  thumbnail: File,
+  thumbnail: string,
   slides: any[];
 };
 
@@ -22,6 +22,8 @@ function Dashboard() {
   const { token } = useAuth();
 
   const navigate = useNavigate();
+
+  
 
 
   const loadPresentations = async () => {
@@ -34,7 +36,7 @@ function Dashboard() {
           }
         }
       );
-      console.log(`the response: ${storeGetResponse.data.store.presentations[0].name}`);
+      // console.log(`the response: ${storeGetResponse.data.store.presentations[0].name}`);
       setPresentations( storeGetResponse.data.store.presentations );
     } catch (error) {
       console.log(`Issue saving information: ${error}`);
@@ -65,11 +67,13 @@ function Dashboard() {
         { presentations.length === 0 ?
           <p>Very empty here...</p> :
           presentations.map(presentation => (
-            <button class="listed-presentation-button">
-              <div class="listed-presentation-thumbnail">
-                
+            <button className="listed-presentation-button">
+              <div className="listed-presentation-thumbnail">
+                { presentation.thumbnail !== null &&
+                  <img src={presentation.thumbnail} />
+                }
               </div>
-              <div class="listed-presentation-details">
+              <div className="listed-presentation-details">
                 <div>
                   <h3>{presentation.name}</h3>
                   <h3>{presentation.slides.length}</h3>

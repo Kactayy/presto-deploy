@@ -13,6 +13,16 @@ export default function CreatePresentation({ onClose }) {
 
   const { token } = useAuth();
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+    });
+  };
+
   const submitCreatePresentation = async (e) => {
     e.preventDefault();
     if (name === "") {
@@ -40,10 +50,14 @@ export default function CreatePresentation({ onClose }) {
       let newData = storeGetResponse.data;
       newData.store.presentations = newData.store.presentations || [];
 
+      let image;
+      if (file) {
+        image = await fileToBase64(file);
+      }
       newData.store.presentations.push({
         name: name,
         description: description,
-        thumbnail: file || null,
+        thumbnail: image || null,
         slides: [], 
       })
     
@@ -66,6 +80,7 @@ export default function CreatePresentation({ onClose }) {
         alert(`Issue saving information: ${error}`);
       }
     }
+    onClose();
   }
 
   const handleThumbnail = (files) => {
