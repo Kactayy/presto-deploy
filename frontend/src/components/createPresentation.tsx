@@ -1,14 +1,19 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { useAuth } from '../context/authContext';
+import backendConfig from '../../backend.config.json';
+import axios from "axios";
 
 export default function CreatePresentation({ onClose }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [file, setFile] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const { token } = useAuth();
 
-  const submitCreatePresentation = (e) => {
+  const submitCreatePresentation = async (e) => {
     e.preventDefault();
     if (name === "") {
       setErrorMessage("Cannot have empty name.");
@@ -18,7 +23,53 @@ export default function CreatePresentation({ onClose }) {
       setErrorMessage("Cannot have empty description.");
       return;
     }
+    // if (!file) {
+    //   setErrorMessage("Cannot have empty description.");
+    //   return;
+    // }
     // submitLogin(loginBody)
+    try {
+      const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      let newData = storeGetResponse.data;
+      newData.store.presentations = newData.store.presentations || [];
+
+      newData.store.presentations.push({
+        name: name,
+        description: description,
+        thumbnail: file || null,
+        slides: [], 
+      })
+    
+      const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
+
+          newData
+        ,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+      if (storePutResponse.status == 200) {
+        console.log(`PUT this data: ${newData}`);
+      }
+    } catch (error) {
+      console.log(`Issue saving information: ${error}`);
+      if (error) {
+        alert(`Issue saving information: ${error}`);
+      }
+    }
+  }
+
+  const handleThumbnail = (files) => {
+    setFile(files[0]);
   }
 
   return (
@@ -36,6 +87,9 @@ export default function CreatePresentation({ onClose }) {
 
         <p>Description</p>
         <input type="text" id="create-presentation-description" placeholder="..." onChange={e => setDescription(e.target.value)}></input>
+        <br></br>
+        <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
+        <br></br>
 
         <button id="create-presentation-submit" className='form-submit'>Submit</button>
       </form>
