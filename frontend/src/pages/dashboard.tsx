@@ -1,17 +1,52 @@
 import { useNavigate } from "react-router-dom";
+import { useAuth } from '../context/authContext';
+import backendConfig from '../../backend.config.json';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSquarePlus } from '@fortawesome/free-regular-svg-icons';
-import { useState } from "react";
+import { use, useEffect, useState } from "react";
+import axios from "axios";
 import CreatePresentation from "../components/createPresentation";
+
+type Presentation = {
+  name: string;
+  description: string;
+  thumbnail: File,
+  slides: any[];
+};
 
 function Dashboard() {
   const [showCreatePresentation, setShowCreatePresentation] = useState(false);
-  const [presentations, setPresentations] = useState([]);
+  const [presentations, setPresentations] = useState<Presentation[]>([]);
 
+  const { token } = useAuth();
 
   const navigate = useNavigate();
 
+
+  const loadPresentations = async () => {
+    try {
+      // console.log(`the tokey: ${token}`);
+      const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+      console.log(`the response: ${storeGetResponse.data.store.presentations[0].name}`);
+      setPresentations( storeGetResponse.data.store.presentations );
+    } catch (error) {
+      console.log(`Issue saving information: ${error}`);
+      if (error) {
+        alert(`Issue saving information: ${error}`);
+      }
+    }
+  }
+
+  useEffect(() => {
+    loadPresentations();
+  }, []);
 
   const closeCreatePresentation = () => {
     setShowCreatePresentation(false);
@@ -28,12 +63,21 @@ function Dashboard() {
         <hr/>
         <div id="presentations-list-container">
         { presentations.length === 0 ?
+          <p>Very empty here...</p> :
           presentations.map(presentation => (
-            <button id="listed-presentation-button">
-
+            <button class="listed-presentation-button">
+              <div class="listed-presentation-thumbnail">
+                
+              </div>
+              <div class="listed-presentation-details">
+                <div>
+                  <h3>{presentation.name}</h3>
+                  <h3>{presentation.slides.length}</h3>
+                </div>
+                <h4>{presentation.description}</h4>
+              </div>
             </button>
-          )) :
-          <p>Very empty here...</p>
+          ))
         }
         </div>
       </div>

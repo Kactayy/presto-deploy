@@ -183,5 +183,37 @@
   
   border: none;
   border-radius: 12px;
-  background-color: #888;
+  background-color: #444;
+}
+
+.listed-presentation-button {
+  border: none;
+  background-color: #DDD;
+  padding: 0px;
+  min-width: 320px;
+  min-height: 160px;
+}
+
+.listed-presentation-details > div {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.listed-presentation-details > div > h3 {
+  color: #333;
+  margin: 4px 6px;
+  padding: 0px;
+}
+
+.listed-presentation-details > h4 {
+  color: #666;
+  margin: 4px 6px;
+}
+
+.listed-presentation-thumbnail {
+  min-height: 100px;
+  background-color: #777;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
 }

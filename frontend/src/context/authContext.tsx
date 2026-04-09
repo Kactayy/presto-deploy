@@ -5,15 +5,19 @@ import backendConfig from '../../backend.config.json';
 
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(() => {
+    return localStorage.getItem('token') || '';
+  });
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    const maybeToken = localStorage.getItem('token');
-    if (maybeToken !== '') {
-      setToken(maybeToken);
-    } else {
+    // const maybeToken = localStorage.getItem('token');
+    if (token === '') {
+    //   console.log(`there is a token :) ${maybeToken}`);
+    //   setToken(maybeToken);
+    // } else {
+      console.log(`there is NO token >:(`);
       navigate('/login');
     }
   }, []);
