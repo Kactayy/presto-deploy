@@ -173,3 +173,15 @@
   border: none;
   color: #000;
 }
+
+/* presentations list */
+#presentations-list-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  
+  border: none;
+  border-radius: 12px;
+  background-color: #888;
+}

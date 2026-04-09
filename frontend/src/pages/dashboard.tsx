@@ -7,6 +7,8 @@ import CreatePresentation from "../components/createPresentation";
 
 function Dashboard() {
   const [showCreatePresentation, setShowCreatePresentation] = useState(false);
+  const [presentations, setPresentations] = useState([]);
+
 
   const navigate = useNavigate();
 
@@ -23,6 +25,17 @@ function Dashboard() {
           <FontAwesomeIcon icon={faSquarePlus} size="2x" />
           {/* <FontAwesomeIcon icon={byPrefixAndName.far['square-plus']}/> */}
         </button>
+        <hr/>
+        <div id="presentations-list-container">
+        { presentations.length === 0 ?
+          presentations.map(presentation => (
+            <button id="listed-presentation-button">
+
+            </button>
+          )) :
+          <p>Very empty here...</p>
+        }
+        </div>
       </div>
       { showCreatePresentation &&
         <CreatePresentation onClose={closeCreatePresentation} >
