@@ -26,40 +26,56 @@ export function AuthProvider({ children }) {
   }
 
   const submitRegister = async (body) => {
-    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, body);
-    const token = response.data.token;
-    if (token) {
-      onAuth(token);
-    } else {
-      alert("Issue registering.");
+    try {
+      const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, body);
+      const token = response.data.token;
+      if (token) {
+        onAuth(token);
+      }
+    } catch (error) {
+      console.log(`Issue registering, ${error}`);
+      if (error) {
+        alert(`Issue registering: ${error}`);
+      }
     }
   }
 
   const submitLogin = async (body) => {
-    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/login`, body);
-    const token = response.data.token;
-    if (token) {
-      onAuth(token);
-    } else {
-      alert("Issue logging in.");
+    console.log(`The what login try`);
+    try {
+      const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/login`, body);
+      const token = response.data.token;
+      if (token) {
+        onAuth(token);
+      }
+    } catch (error) {
+      console.log(`Issue logging in, ${error}`);
+      if (error) {
+        alert(`Issue logging in: ${error}`);
+      }
     }
   }
 
   async function logout() {
-    const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/logout`, 
-      {},
-      {
-        headers: {
-          'Authorization': `Bearer ${token}`
+    try {
+      const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/logout`, 
+        {},
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
         }
+      );
+      if (response.status == 200) {
+        setToken('');
+        localStorage.removeItem('token');
+        navigate('/login');
       }
-    );
-    if (response.status == 200) {
-      setToken('');
-      localStorage.removeItem('token');
-      navigate('/login');
-    } else {
-      alert("Error logging out");
+    } catch (error) {
+      console.log(`Issue logging out: ${error}`);
+      if (error) {
+        alert(`Issue logging out: ${error}`);
+      }
     }
   }
 
