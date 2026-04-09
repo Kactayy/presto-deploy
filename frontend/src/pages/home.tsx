@@ -11,12 +11,17 @@ function Home() {
   return (
     <div id="home-page">
       <h1>Welcome!</h1>
-      { token === '' &&
-        <div id="welcome-auth-options">
-          <button className="auth-button" onClick={() => navigate('/login')}>Sign In</button>
-          <button className="auth-button" onClick={() => navigate('/register')}>Register</button>
-        </div>
-      }
+      <div id="welcome-auth-options">
+        { token === '' ? (
+            <>
+              <button className="auth-button" onClick={() => navigate('/login')}>Sign In</button>
+              <button className="auth-button" onClick={() => navigate('/register')}>Register</button>
+            </>
+          ) : (
+            <button className="auth-button" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>
+          )
+        }
+      </div>
     </div>
   );
 }
