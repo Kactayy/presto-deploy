@@ -8,6 +8,7 @@ import Dashboard from './pages/dashboard';
 import { useContext, useEffect, useState } from "react";
 import backendConfig from '../backend.config.json';
 import { AuthProvider, AuthContext } from "./context/authContext";
+import Presentation from "./pages/presentation";
 
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/presentation/:presentationId/:slideNumber" element={<Presentation />} />
       </Routes>
     </AuthProvider>
   )

@@ -75,7 +75,7 @@ function Dashboard() {
         { presentations.length === 0 ?
           <p>Very empty here...</p> :
           presentations.map(presentation => (
-            <button key={presentation.id} className="listed-presentation-button">
+            <button key={presentation.id} className="listed-presentation-button" onClick={() => navigate(`/presentation/${presentation.id}/0`)}>
               <div className="listed-presentation-thumbnail">
                 { presentation.thumbnail !== null &&
                   <img src={presentation.thumbnail} />
