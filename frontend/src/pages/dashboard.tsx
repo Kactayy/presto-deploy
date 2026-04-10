@@ -9,6 +9,7 @@ import axios from "axios";
 import CreatePresentation from "../components/createPresentation";
 
 type Presentation = {
+  id: string,
   name: string;
   description: string;
   thumbnail: string,
@@ -58,16 +59,23 @@ function Dashboard() {
     <>
       <Header />
       <div id="dashboard-page">
-        <button title="Create New Presentation" onClick={() => setShowCreatePresentation(true)}>
+        {/* <button title="Create New Presentation" onClick={() => setShowCreatePresentation(true)}>
           <FontAwesomeIcon icon={faSquarePlus} size="2x" />
           {/* <FontAwesomeIcon icon={byPrefixAndName.far['square-plus']}/> */}
-        </button>
-        <hr/>
+        {/* </button> */}
+        {/* <hr/> */}
+        <div id="presentations-list-header">
+          <h1>My Presentations:</h1>
+          <button title="Create New Presentation" onClick={() => setShowCreatePresentation(true)}>
+            <FontAwesomeIcon icon={faSquarePlus} size="2x" />
+            {/* <FontAwesomeIcon icon={byPrefixAndName.far['square-plus']}/> */}
+          </button>
+        </div>
         <div id="presentations-list-container">
         { presentations.length === 0 ?
           <p>Very empty here...</p> :
           presentations.map(presentation => (
-            <button className="listed-presentation-button">
+            <button key={presentation.id} className="listed-presentation-button">
               <div className="listed-presentation-thumbnail">
                 { presentation.thumbnail !== null &&
                   <img src={presentation.thumbnail} />

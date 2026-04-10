@@ -135,6 +135,25 @@
   margin: auto;
 }
 
+#presentations-list-header {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px 0px;
+}
+
+#presentations-list-header > h1 {
+  margin: 0px 0px;
+}
+
+#presentations-list-header > button {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  /* padding: 0px 6px 0px 2px; */
+  padding: 0px;
+  background-color: #444;
+}
 
 /* create presto form */
 #create-presentation-container {
@@ -180,7 +199,10 @@
   flex-direction: row;
   justify-content: space-evenly;
   flex-wrap: wrap;
+  row-gap: 20px;
+  column-gap: 4px;
   
+  padding: 20px 10px;
   border: none;
   border-radius: 12px;
   background-color: #444;
@@ -188,16 +210,16 @@
 
 .listed-presentation-button {
   border: none;
-  background-color: #DDD;
+  background-color: #CCC;
   padding: 0px;
-  min-width: 320px;
-  min-height: 160px;
+  min-width: 380px;
+  min-height: 190px;
+  text-align: left;
 }
 
 .listed-presentation-details > div {
   display: flex;
   justify-content: space-between;
-  text-align: left;
 }
 
 .listed-presentation-details > div > h3 {
@@ -212,8 +234,18 @@
 }
 
 .listed-presentation-thumbnail {
-  min-height: 100px;
+  height: 130px;
+  width: 100%;
   background-color: #777;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.listed-presentation-thumbnail > img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
 }

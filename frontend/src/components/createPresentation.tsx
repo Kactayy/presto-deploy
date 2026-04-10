@@ -55,6 +55,7 @@ export default function CreatePresentation({ onClose }) {
         image = await fileToBase64(file);
       }
       newData.store.presentations.push({
+        id: crypto.randomUUID(),
         name: name,
         description: description,
         thumbnail: image || null,
