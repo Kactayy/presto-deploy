@@ -55,6 +55,8 @@ function Dashboard() {
     setShowCreatePresentation(false);
   }
 
+  // console.log(`presentation is: ${presentations[0].name}`);
+
   return (
     <>
       <Header />
@@ -66,7 +68,7 @@ function Dashboard() {
         {/* <hr/> */}
         <div id="presentations-list-header">
           <h1>My Presentations:</h1>
-          <button title="Create New Presentation" onClick={() => setShowCreatePresentation(true)}>
+          <button title="Create New Presentation" className="normal-button" onClick={() => setShowCreatePresentation(true)}>
             <FontAwesomeIcon icon={faSquarePlus} size="2x" />
             {/* <FontAwesomeIcon icon={byPrefixAndName.far['square-plus']}/> */}
           </button>

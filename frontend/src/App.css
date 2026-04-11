@@ -2,7 +2,7 @@
   width: 100vw;
   height: 100vh;
   /* margin: 0 auto; */
-  padding: 2rem;
+  padding: 0px 2rem;
   text-align: center;
 }
 
@@ -91,6 +91,21 @@
   color: rgb(225, 0, 0);
 }
 
+#header-left {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+#header-left > a {
+  margin: 0px 6px;
+}
+
+#header-left a:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* register */
 #register-form {
   display: flex;
@@ -132,7 +147,7 @@
 #dashboard-page {
   display: flex;
   flex-direction: column;
-  margin: auto;
+  margin: 0px auto;
 }
 
 #presentations-list-header {
@@ -248,4 +263,18 @@
   display: block;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
+}
+
+
+/* presentations page */
+#slide-area-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#slide-container {
+  background-color: #FFF;
+  width: 400px;
+  height: 400px;
 }
