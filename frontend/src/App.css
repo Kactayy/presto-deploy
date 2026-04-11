@@ -160,7 +160,7 @@
   margin: 0px 0px;
 }
 
-#presentations-list-header > button {
+.normal-button {
   display: flex;
   width: 40px;
   height: 40px;
@@ -277,4 +277,20 @@
   background-color: #FFF;
   width: 400px;
   height: 400px;
+}
+
+#presentation-name {
+  display: flex;
+  align-items: center;
+  column-gap: 20px;
+}
+
+#presentation-name h1 {
+  margin: 0px
+}
+
+#presentation-details {
+  display: flex;
+  column-gap: 60px;
+  margin-bottom: 40px;
 }

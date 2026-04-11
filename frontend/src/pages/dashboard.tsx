@@ -37,8 +37,8 @@ function Dashboard() {
           }
         }
       );
-      // console.log(`the response: ${storeGetResponse.data.store.presentations[0].name}`);
-      setPresentations( storeGetResponse.data.store.presentations );
+      let data = storeGetResponse.data.store.presentations || [];
+      setPresentations( data );
     } catch (error) {
       console.log(`Issue saving information: ${error}`);
       if (error) {

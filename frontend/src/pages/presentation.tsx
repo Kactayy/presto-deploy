@@ -4,8 +4,12 @@ import backendConfig from '../../backend.config.json';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons';
+import { faCircleCheck } from '@fortawesome/free-regular-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { useStore } from "../context/store";
 
 type Presentation = {
   id: string,
@@ -22,11 +26,15 @@ type Slide = {
 function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
   const [ slide, setSlide ] = useState<Slide>(null);
+  const [ editPresentation, setEditPresentation ] = useState(false);
+  const [editedName, setEditedName] = useState('');
+  const [editedDescription, setEditedDescription] = useState('');
 
   const navigate = useNavigate();
 
   const { presentationId, slideNumber } = useParams();
   const { token } = useAuth();
+  const { doStore } = useStore();
 
 
 
@@ -45,7 +53,7 @@ function Presentation() {
         storeGetResponse.data.store.presentations.forEach((pres) => {
           if (pres.id === presentationId) {
             setPresentation( pres );
-          } 
+          }
         });
       } catch (error) {
         console.log(`Issue saving information: ${error}`);
@@ -57,19 +65,50 @@ function Presentation() {
     loadPresentation();
   }, []);
 
+  const startEditing = () => {
+    setEditedName(presentation.name);
+    setEditedDescription(presentation.description);
+    setEditPresentation(true);
+  };
+
+  const handleEditSubmit = () => {
+    if (editedName === '') {
+      setEditPresentation(false);
+      return;
+    }
+    if (editedDescription === '') {
+      setEditPresentation(false);
+      return;
+    }
+    const newPresentation = {
+      ...presentation,
+      name: editedName,
+      description: editedDescription,
+    }
+
+    const modify = (newData) => {
+      // newData.store.presentations.forEach(pres => {
+      //   if (pres.id === presentationId) {
+
+      //   }
+      // })
+      newData.store.presentations = [
+        ...newData.store.presentations,
+        newPresentation
+      ];
+      return newData;
+    }
+
+    doStore(modify);
+
+    setPresentation(newPresentation);
+
+    setEditPresentation(false);
+  };
+
 
   const addSlide = async (addSlideNum) => {
-    try {
-      const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
-
-      let newData = storeGetResponse.data;
-
+    const doMofiy = (newData) => {
       const newSlide = {
         number: addSlideNum
       }
@@ -85,45 +124,115 @@ function Presentation() {
           ? presentation
           : pres
       );
+      return newData;
+    }
 
+    const onSuccess = (newData) => {
+      navigate(`/presentation/${presentationId}/${addSlideNum}`);
       newData.store.presentations.forEach((pres) => {
         if (pres.id === presentationId) {
-          console.log(`slide count should be now: ${pres.slides.length}`);
+          pres.slides.forEach(aSlide => {
+            if (aSlide.number === addSlideNum) {
+              setSlide(aSlide);
+            }
+          });
         }
       });
-    
-      const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
-          newData
-        ,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
-      if (storePutResponse.status == 200) {
-        console.log(`PUT this data: ${newData}`);
-      }
-    } catch (error) {
-      console.log(`Issue saving information: ${error}`);
-      if (error) {
-        alert(`Issue saving information: ${error}`);
-      }
     }
+
+    doStore(doMofiy, onSuccess);
+    // try {
+    //   const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
+    //     {
+    //       headers: {
+    //         'Authorization': `Bearer ${token}`
+    //       }
+    //     }
+    //   );
+
+    //   let newData = storeGetResponse.data;
+
+    //   const newSlide = {
+    //     number: addSlideNum
+    //   }
+    //   if (presentation == null) {
+    //     return;
+    //   }
+    //   presentation.slides.push(newSlide);
+
+    //   console.log(`pressy, dsfd: ${presentation.slides[0].number}`);
+
+    //   newData.store.presentations = (newData.store.presentations ?? []).map(pres =>
+    //     pres.id === presentationId
+    //       ? presentation
+    //       : pres
+    //   );
+
+    //   newData.store.presentations.forEach((pres) => {
+    //     if (pres.id === presentationId) {
+    //       console.log(`slide count should be now: ${pres.slides.length}`);
+    //     }
+    //   });
+    
+    //   const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
+    //       newData
+    //     ,
+    //     {
+    //       headers: {
+    //         'Authorization': `Bearer ${token}`
+    //       }
+    //     }
+    //   );
+    //   if (storePutResponse.status == 200) {
+    //     console.log(`PUT this data: ${newData}`);
+    //     navigate(`/presentation/${presentationId}/${newSlide.number}`);
+    //     setSlide(newSlide);
+    //   }
+    // } catch (error) {
+    //   console.log(`Issue saving information: ${error}`);
+    //   if (error) {
+    //     alert(`Issue saving information: ${error}`);
+    //   }
+    // }
   }
 
   return (
     <>
         <Header />
         <div id="presentation-page">
-          { presentation !== null ?
-          <>
-            <h1>{presentation.name}</h1>
-            <p>{presentation.description}</p>
-          </>
-            :
-          <h1 className="error-text">No presentation found!</h1>
-          }
+          <div id="presentation-details">
+            <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
+              <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
+            </button>
+            { presentation !== null ?
+            <div>
+                { editPresentation ?
+                  <>
+                    <div id="presentation-name">
+                      <input type="text" onChange={(e) => setEditedName(e.target.value)} ></input>
+                      <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
+                        <FontAwesomeIcon icon={faCircleCheck} size="2x" />
+                      </button>
+                    </div>
+                    <input type="text" onChange={(e) => setEditedDescription(e.target.value)} ></input>
+                  </>
+                  :
+                  <>
+                    <div id="presentation-name">
+                      <h1>{presentation.name}</h1>
+                      <button title="Edit presentation info" className="normal-button" onClick={startEditing}>
+                        <FontAwesomeIcon icon={faPenToSquare} size="2x" />
+                      </button>
+                    </div>
+                    <p>{presentation.description}</p>
+                  </>
+                }
+                
+            </div>
+              :
+            <h1 className="error-text">No presentation found!</h1>
+            }
+          </div>
           <div id="slide-area-container">
             <div id="slide-container">
               { presentation === null || presentation.slides.length === 0 ?
