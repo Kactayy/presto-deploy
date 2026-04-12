@@ -78,6 +78,22 @@ function Presentation() {
       }
     }
   }, [slideNumber, presentation]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "ArrowRight") {
+        nextSlide();
+      } else if (e.key === "ArrowLeft") {
+        prevSlide();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [slide, presentation]);
   
 
   const startEditing = () => {
@@ -184,6 +200,18 @@ function Presentation() {
     }
   }
 
+  const nextSlide = () => {
+    if (slide.number < presentation.slides.length - 1 ) {
+      navigate(`/presentation/${presentation.id}/${slide.number+1}`)
+    }
+  }
+
+  const prevSlide = () => {
+    if (slide.number > 0) {
+      navigate(`/presentation/${presentation.id}/${slide.number-1}`)
+    }
+  }
+
   return (
     <>
         <Header />
@@ -249,8 +277,13 @@ function Presentation() {
             <div id="slide-deck">
               { presentation !== null && slide !== null &&
               <>
-              { presentation.slides.length > 1 && slide.number > 1 &&
-                <button title="Previous slide" className="normal-button" onClick={() => navigate(`/presentation/${presentation.id}/${slide.number+1}`)}>
+              { presentation.slides.length > 1 &&
+                <button title="Previous slide"
+                className="normal-button"
+                onClick={prevSlide}
+                style={{
+                  ...(slide.number === 0 && {opacity: "0.5"}),
+                }}>
                   <FontAwesomeIcon icon={faAngleLeft} size="2x" />
                 </button>
               }
@@ -269,8 +302,14 @@ function Presentation() {
               <button title="Add slide" className="normal-button" onClick={() => addSlide(presentation.slides.length)}>
                 <FontAwesomeIcon icon={faPlus} size="2x" />
               </button>
-              { presentation.slides.length > 1 && slide.number < presentation.slides.length - 1 &&
-                <button title="Next slide" className="normal-button" onClick={() => navigate(`/presentation/${presentation.id}/${slide.number+1}`)}>
+              { presentation.slides.length > 1 &&
+                <button title="Next slide"
+                className="normal-button"
+                onClick={nextSlide}
+                style={{
+                  ...(slide.number >= presentation.slides.length - 1 && {opacity: "0.5"}),
+                }}
+                >
                   <FontAwesomeIcon icon={faAngleRight} size="2x" />
                 </button>
               }
