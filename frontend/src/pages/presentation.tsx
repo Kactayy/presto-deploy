@@ -9,6 +9,8 @@ import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons';
 import { faCircleCheck } from '@fortawesome/free-regular-svg-icons';
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
+import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useStore } from "../context/store";
@@ -39,8 +41,6 @@ function Presentation() {
   const { token } = useAuth();
   const { doStore } = useStore();
 
-
-
   useEffect(() => {
     const loadPresentation = async () => {
       try {
@@ -56,6 +56,9 @@ function Presentation() {
         storeGetResponse.data.store.presentations.forEach((pres) => {
           if (pres.id === presentationId) {
             setPresentation( pres );
+            if (pres.slides[slideNumber]) {
+              setSlide(pres.slides[slideNumber]);
+            }
           }
         });
       } catch (error) {
@@ -67,6 +70,15 @@ function Presentation() {
     }
     loadPresentation();
   }, []);
+
+  useEffect(() => {
+    if (presentation) {
+      if (presentation.slides[slideNumber]) {
+        setSlide(presentation.slides[slideNumber]);
+      }
+    }
+  }, [slideNumber, presentation]);
+  
 
   const startEditing = () => {
     setEditedName(presentation.name);
@@ -235,13 +247,35 @@ function Presentation() {
               }
             </div>
             <div id="slide-deck">
+              { presentation !== null && slide !== null &&
+              <>
+              { presentation.slides.length > 1 && slide.number > 1 &&
+                <button title="Previous slide" className="normal-button" onClick={() => navigate(`/presentation/${presentation.id}/${slide.number+1}`)}>
+                  <FontAwesomeIcon icon={faAngleLeft} size="2x" />
+                </button>
+              }
               { presentation.slides.map(deckSlide => (
-                <button key={deckSlide.number} className="slide-deck-button" onClick={() => navigate(`/presentation/${presentation.id}/0`)}>
+                <button key={deckSlide.number}
+                style={{
+                  ...(slide.number === deckSlide.number && {border: "4px solid black"}),
+                }}
+                className="slide-deck-button"
+                onClick={() => navigate(`/presentation/${presentation.id}/${deckSlide.number}`)}>
                   <div className="slide-deck-number">
                     <p>{deckSlide.number}</p>
                   </div>
                 </button>
               ))}
+              <button title="Add slide" className="normal-button" onClick={() => addSlide(presentation.slides.length)}>
+                <FontAwesomeIcon icon={faPlus} size="2x" />
+              </button>
+              { presentation.slides.length > 1 && slide.number < presentation.slides.length - 1 &&
+                <button title="Next slide" className="normal-button" onClick={() => navigate(`/presentation/${presentation.id}/${slide.number+1}`)}>
+                  <FontAwesomeIcon icon={faAngleRight} size="2x" />
+                </button>
+              }
+              </>
+              }
             </div>
           </div>
         </div>
