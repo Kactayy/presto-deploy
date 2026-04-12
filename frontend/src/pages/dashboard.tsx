@@ -49,7 +49,7 @@ function Dashboard() {
 
   useEffect(() => {
     loadPresentations();
-  }, []);
+  }, [showCreatePresentation]);
 
   const closeCreatePresentation = () => {
     setShowCreatePresentation(false);

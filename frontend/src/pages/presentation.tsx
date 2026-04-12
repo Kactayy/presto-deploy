@@ -8,6 +8,7 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { faArrowRightToBracket } from '@fortawesome/free-solid-svg-icons';
 import { faCircleCheck } from '@fortawesome/free-regular-svg-icons';
+import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useStore } from "../context/store";
@@ -147,59 +148,20 @@ function Presentation() {
     }
 
     doStore(doMofiy, onSuccess);
-    // try {
-    //   const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
-    //     {
-    //       headers: {
-    //         'Authorization': `Bearer ${token}`
-    //       }
-    //     }
-    //   );
+  }
 
-    //   let newData = storeGetResponse.data;
+  const handleDelete = async () => {
+    const doDelete = (newData) => {
+      // newData.store.presentations = newData.store.presentations ?? [];
+      newData.store.presentations = newData.store.presentations.filter( pres => pres.id !== presentationId);
+      return newData;
+    }
 
-    //   const newSlide = {
-    //     number: addSlideNum
-    //   }
-    //   if (presentation == null) {
-    //     return;
-    //   }
-    //   presentation.slides.push(newSlide);
+    const onSuccess = () => {
+      navigate(`/dashboard`);
+    }
 
-    //   console.log(`pressy, dsfd: ${presentation.slides[0].number}`);
-
-    //   newData.store.presentations = (newData.store.presentations ?? []).map(pres =>
-    //     pres.id === presentationId
-    //       ? presentation
-    //       : pres
-    //   );
-
-    //   newData.store.presentations.forEach((pres) => {
-    //     if (pres.id === presentationId) {
-    //       console.log(`slide count should be now: ${pres.slides.length}`);
-    //     }
-    //   });
-    
-    //   const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
-    //       newData
-    //     ,
-    //     {
-    //       headers: {
-    //         'Authorization': `Bearer ${token}`
-    //       }
-    //     }
-    //   );
-    //   if (storePutResponse.status == 200) {
-    //     console.log(`PUT this data: ${newData}`);
-    //     navigate(`/presentation/${presentationId}/${newSlide.number}`);
-    //     setSlide(newSlide);
-    //   }
-    // } catch (error) {
-    //   console.log(`Issue saving information: ${error}`);
-    //   if (error) {
-    //     alert(`Issue saving information: ${error}`);
-    //   }
-    // }
+    doStore(doDelete, onSuccess);
   }
 
   const handleThumbnail = async (files : File[]) => {
@@ -215,51 +177,58 @@ function Presentation() {
         <Header />
         <div id="presentation-page">
           <div id="presentation-header">
-            <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
-              <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
-            </button>
-            { presentation !== null ?
             <div>
-                { editPresentation ?
-                  <div id="presentation-details">
-                    <div id="presentation-name">
-                      <input type="text" onChange={(e) => setEditedName(e.target.value)} ></input>
-                      <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
-                        <FontAwesomeIcon icon={faCircleCheck} size="2x" />
-                      </button>
+              <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
+                <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
+              </button>
+              { presentation !== null ?
+              <div>
+                  { editPresentation ?
+                    <div id="presentation-details">
+                      <div id="presentation-name">
+                        <input type="text" onChange={(e) => setEditedName(e.target.value)} ></input>
+                        <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
+                          <FontAwesomeIcon icon={faCircleCheck} size="2x" />
+                        </button>
+                      </div>
+                      <input type="text" onChange={(e) => setEditedDescription(e.target.value)} ></input>
+                      <div id="thumbnail-edit">
+                        <p>Change thumbnail: </p> 
+                        <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
+                      </div>
                     </div>
-                    <input type="text" onChange={(e) => setEditedDescription(e.target.value)} ></input>
-                    <div id="thumbnail-edit">
-                      <p>Change thumbnail: </p> 
-                      <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
-                    </div>
-                  </div>
-                  :
-                  <>
-                    <div id="presentation-name">
-                      <h1>{presentation.name}</h1>
-                      <button title="Edit presentation info" className="normal-button" onClick={startEditing}>
-                        <FontAwesomeIcon icon={faPenToSquare} size="2x" />
-                      </button>
-                    </div>
-                    <p>{presentation.description}</p>
-                  </>
-                }
-                
+                    :
+                    <>
+                      <div id="presentation-name">
+                        <h1>{presentation.name}</h1>
+                        <button title="Edit presentation info" className="normal-button" onClick={startEditing}>
+                          <FontAwesomeIcon icon={faPenToSquare} size="2x" />
+                        </button>
+                      </div>
+                      <p>{presentation.description}</p>
+                    </>
+                  }
+                  
+              </div>
+                :
+              <h1 className="error-text">No presentation found!</h1>
+              }
             </div>
-              :
-            <h1 className="error-text">No presentation found!</h1>
-            }
+            <div>
+              <button title="Delete presentation" className="normal-button" onClick={handleDelete}>
+                <FontAwesomeIcon icon={faTrashCan} size="2x" />
+              </button>
+            </div>
           </div>
           <div id="slide-area-container">
             <div id="slide-container">
               { presentation === null || presentation.slides.length === 0 ?
-                <>
+                <div id="empty-slide">
                   <h3 className="error-text">No slides!</h3>
                   <button title="Add slide" className="normal-button" onClick={() => addSlide(0)}>
                     <FontAwesomeIcon icon={faPlus} size="2x" />
                   </button>
-                </> :
+                </div> :
                 <div>
 
                 </div>
