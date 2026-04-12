@@ -234,6 +234,15 @@ function Presentation() {
                 </div>
               }
             </div>
+            <div id="slide-deck">
+              { presentation.slides.map(deckSlide => (
+                <button key={deckSlide.number} className="slide-deck-button" onClick={() => navigate(`/presentation/${presentation.id}/0`)}>
+                  <div className="slide-deck-number">
+                    <p>{deckSlide.number}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
     </>

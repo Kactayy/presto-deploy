@@ -269,6 +269,7 @@
 /* presentations page */
 #slide-area-container {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
@@ -321,4 +322,41 @@
 
 #thumbnail-edit > p {
   margin: 0px 20px 0px 6px;
+}
+
+
+
+/* slide deck */
+#slide-deck {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  height: 200px;
+  margin: 40px auto;
+}
+
+#slide-deck > button {
+  height: 100px;
+  width: 100px;
+  background-color: #FFF;
+  position: relative;
+  padding: 10px;
+}
+
+.slide-deck-number {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #FFF;
+
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
 }
