@@ -75,6 +75,10 @@ function Presentation() {
     if (presentation) {
       if (presentation.slides[slideNumber]) {
         setSlide(presentation.slides[slideNumber]);
+      } else {
+        if (slideNumber !== 0) {
+          navigate(`/presentation/${presentationId}/${0}`);
+        }
       }
     }
   }, [slideNumber, presentation]);
@@ -185,8 +189,13 @@ function Presentation() {
       return newData;
     }
 
-    const onSuccess = () => {
+    const onSuccess = (newData) => {
       navigate(`/dashboard`);
+      newData.store.presentations.forEach(pres => {
+        if (pres.id !== presentationId) {
+          setPresentation(pres);
+        }
+      });
     }
 
     doStore(doDelete, onSuccess);
@@ -200,15 +209,61 @@ function Presentation() {
     }
   }
 
+  const handleDeleteSlide = async () => {
+    const doDelete = (newData) => {
+      newData.store.presentations = newData.store.presentations.map(pres =>
+        pres.id === presentationId
+          ? {
+              ...pres,
+              slides: pres.slides
+                  .filter(s => s.number !== slide.number)
+                  .map(s => ({
+                    ...s,
+                    number:
+                      s.number > slide.number
+                        ? s.number - 1
+                        : s.number
+                  }))
+            }
+          : pres
+      );
+
+      newData.store.presentations.forEach((pres) => {
+        if (pres.id === presentationId) {
+          pres.slides.forEach(aSlide => {
+            if (aSlide.number > slide.number) {
+              setSlide(aSlide);
+            }
+          });
+        }
+      });
+      
+      return newData;
+    }
+
+    const onSuccess = (newData) => {
+      newData.store.presentations.forEach((pres) => {
+        if (pres.id === presentationId) {
+          setPresentation(pres);
+        }
+      });
+
+      prevSlide();
+      console.log(`success, updating page slide num '${slideNumber}' curslidenum ${slide.number}`);
+    }
+
+    doStore(doDelete, onSuccess);
+  }
+
   const nextSlide = () => {
     if (slide.number < presentation.slides.length - 1 ) {
-      navigate(`/presentation/${presentation.id}/${slide.number+1}`)
+      navigate(`/presentation/${presentation.id}/${slide.number+1}`);
     }
   }
 
   const prevSlide = () => {
     if (slide.number > 0) {
-      navigate(`/presentation/${presentation.id}/${slide.number-1}`)
+      navigate(`/presentation/${presentation.id}/${slide.number-1}`);
     }
   }
 
@@ -261,18 +316,30 @@ function Presentation() {
             </div>
           </div>
           <div id="slide-area-container">
-            <div id="slide-container">
-              { presentation === null || presentation.slides.length === 0 ?
-                <div id="empty-slide">
-                  <h3 className="error-text">No slides!</h3>
-                  <button title="Add slide" className="normal-button" onClick={() => addSlide(0)}>
-                    <FontAwesomeIcon icon={faPlus} size="2x" />
-                  </button>
-                </div> :
-                <div>
+            <div id="slide-and-toolbar">
+              <div id="slide-container-left">
 
-                </div>
-              }
+              </div>
+              <div id="slide-container">
+                { presentation === null || presentation.slides.length === 0 ?
+                  <div id="empty-slide">
+                    <h3 className="error-text">No slides!</h3>
+                    <button title="Add slide" className="normal-button" onClick={() => addSlide(0)}>
+                      <FontAwesomeIcon icon={faPlus} size="2x" />
+                    </button>
+                  </div> :
+                  <div>
+
+                  </div>
+                }
+              </div>
+              <div id="slide-container-right">
+                { presentation !== null &&
+                  <button title="Delete slide" className="normal-button" onClick={handleDeleteSlide}>
+                    <FontAwesomeIcon icon={faTrashCan} size="2x" />
+                  </button>
+                }
+              </div>
             </div>
             <div id="slide-deck">
               { presentation !== null && slide !== null &&

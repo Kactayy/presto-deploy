@@ -288,6 +288,30 @@
   align-items: center;
 }
 
+#slide-container-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+
+  width: 80px;
+}
+
+#slide-container-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  
+  width: 80px;
+}
+
+#slide-and-toolbar {
+  display: flex;
+  justify-content: center;
+
+}
+
 #presentation-name {
   display: flex;
   align-items: center;
