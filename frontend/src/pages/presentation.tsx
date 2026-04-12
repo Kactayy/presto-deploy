@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
+import { fileToBase64 } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -29,6 +30,7 @@ function Presentation() {
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
+  const [file, setFile] = useState<string>(null);
 
   const navigate = useNavigate();
 
@@ -84,6 +86,10 @@ function Presentation() {
       ...presentation,
       name: editedName,
       description: editedDescription,
+    }
+
+    if (file) {
+      newPresentation.thumbnail = file;
     }
 
     const modify = (newData) => {
@@ -196,18 +202,26 @@ function Presentation() {
     // }
   }
 
+  const handleThumbnail = async (files : File[]) => {
+    
+    if (files[0]) {
+      const convertedFile = await fileToBase64(files[0]);
+      setFile(convertedFile);
+    }
+  }
+
   return (
     <>
         <Header />
         <div id="presentation-page">
-          <div id="presentation-details">
+          <div id="presentation-header">
             <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
               <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
             </button>
             { presentation !== null ?
             <div>
                 { editPresentation ?
-                  <>
+                  <div id="presentation-details">
                     <div id="presentation-name">
                       <input type="text" onChange={(e) => setEditedName(e.target.value)} ></input>
                       <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
@@ -215,7 +229,11 @@ function Presentation() {
                       </button>
                     </div>
                     <input type="text" onChange={(e) => setEditedDescription(e.target.value)} ></input>
-                  </>
+                    <div id="thumbnail-edit">
+                      <p>Change thumbnail: </p> 
+                      <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
+                    </div>
+                  </div>
                   :
                   <>
                     <div id="presentation-name">

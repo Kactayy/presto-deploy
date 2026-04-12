@@ -212,7 +212,7 @@
 #presentations-list-container {
   display: flex;
   flex-direction: row;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   flex-wrap: wrap;
   row-gap: 20px;
   column-gap: 4px;
@@ -289,8 +289,23 @@
   margin: 0px
 }
 
-#presentation-details {
+#presentation-header {
   display: flex;
   column-gap: 60px;
   margin-bottom: 40px;
+}
+
+#presentation-details {
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+}
+
+#thumbnail-edit {
+  display: flex;
+  justify-content: flex-start;
+}
+
+#thumbnail-edit > p {
+  margin: 0px 20px 0px 6px;
 }

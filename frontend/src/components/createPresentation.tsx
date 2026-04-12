@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../context/authContext';
+import { fileToBase64 } from '../helpers/helper';
 import backendConfig from '../../backend.config.json';
 import axios from "axios";
 
@@ -13,15 +14,15 @@ export default function CreatePresentation({ onClose }) {
 
   const { token } = useAuth();
 
-  const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
+  // const fileToBase64 = (file: File): Promise<string> => {
+  //   return new Promise((resolve, reject) => {
+  //     const reader = new FileReader();
+  //     reader.readAsDataURL(file);
 
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-    });
-  };
+  //     reader.onload = () => resolve(reader.result as string);
+  //     reader.onerror = reject;
+  //   });
+  // };
 
   const submitCreatePresentation = async (e) => {
     e.preventDefault();
@@ -85,7 +86,9 @@ export default function CreatePresentation({ onClose }) {
   }
 
   const handleThumbnail = (files) => {
-    setFile(files[0]);
+    if (files[0]) {
+      setFile(files[0]);
+    }
   }
 
   return (
