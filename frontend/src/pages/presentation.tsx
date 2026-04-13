@@ -20,11 +20,20 @@ type Presentation = {
   name: string;
   description: string;
   thumbnail: string,
-  slides: any[];
+  slides: Slide[];
 };
 
 type Slide = {
   number: number,
+  elements: SlideElement[],
+};
+
+type SlideElement = {
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  layer: number,
 };
 
 function Presentation() {

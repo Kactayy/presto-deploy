@@ -2,9 +2,8 @@ import { useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../context/authContext';
+import { useStore } from "../context/store";
 import { fileToBase64 } from '../helpers/helper';
-import backendConfig from '../../backend.config.json';
-import axios from "axios";
 
 export default function CreatePresentation({ onClose }) {
   const [name, setName] = useState('');
@@ -13,6 +12,7 @@ export default function CreatePresentation({ onClose }) {
   const [errorMessage, setErrorMessage] = useState('');
 
   const { token } = useAuth();
+  const { doStore } = useStore();
 
   // const fileToBase64 = (file: File): Promise<string> => {
   //   return new Promise((resolve, reject) => {
@@ -39,50 +39,86 @@ export default function CreatePresentation({ onClose }) {
     //   return;
     // }
     // submitLogin(loginBody)
-    try {
-      const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
+    // try {
+    //   const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
+    //     {
+    //       headers: {
+    //         'Authorization': `Bearer ${token}`
+    //       }
+    //     }
+    //   );
 
-      let newData = storeGetResponse.data;
+    //   let newData = storeGetResponse.data;
+    //   newData.store.presentations = newData.store.presentations || [];
+
+    //   let image;
+    //   if (file) {
+    //     image = await fileToBase64(file);
+    //   }
+    //   newData.store.presentations.push({
+    //     id: crypto.randomUUID(),
+    //     name: name,
+    //     description: description,
+    //     thumbnail: image || null,
+    //     slides: [], 
+    //   })
+    
+    //   const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
+
+    //       newData
+    //     ,
+    //     {
+    //       headers: {
+    //         'Authorization': `Bearer ${token}`
+    //       }
+    //     }
+    //   );
+    //   if (storePutResponse.status == 200) {
+    //     console.log(`PUT this data: ${newData}`);
+    //   }
+    // } catch (error) {
+    //   console.log(`Issue saving information: ${error}`);
+    //   if (error) {
+    //     alert(`Issue saving information: ${error}`);
+    //   }
+    // }
+    let image;
+    if (file) {
+      image = await fileToBase64(file);
+    }
+    const doMofiy = (newData) => {
       newData.store.presentations = newData.store.presentations || [];
 
-      let image;
-      if (file) {
-        image = await fileToBase64(file);
-      }
+      const TheId = crypto.randomUUID();
+      // let storeData = newData;
       newData.store.presentations.push({
-        id: crypto.randomUUID(),
+        id: TheId,
         name: name,
         description: description,
         thumbnail: image || null,
         slides: [], 
-      })
-    
-      const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
+      });
 
-          newData
-        ,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
-      if (storePutResponse.status == 200) {
-        console.log(`PUT this data: ${newData}`);
-      }
-    } catch (error) {
-      console.log(`Issue saving information: ${error}`);
-      if (error) {
-        alert(`Issue saving information: ${error}`);
-      }
+      // console.log(`sdsadatatatat: ${JSON.stringify(newData)}`);
+
+      return newData;
     }
-    onClose();
+
+    // const onSuccess = (newData) => {
+    //   navigate(`/presentation/${presentationId}/${addSlideNum}`);
+    //   newData.store.presentations.forEach((pres) => {
+    //     if (pres.id === presentationId) {
+    //       pres.slides.forEach(aSlide => {
+    //         if (aSlide.number === addSlideNum) {
+    //           setSlide(aSlide);
+    //         }
+    //       });
+    //     }
+    //   });
+    // }
+
+    doStore(doMofiy, onClose);
+    // onClose();
   }
 
   const handleThumbnail = (files) => {
