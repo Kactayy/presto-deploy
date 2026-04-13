@@ -14,7 +14,7 @@ function Header() {
         <a href="#" onClick={() => navigate(`/dashboard`)}>Dashboard</a>
       </div>
       <div id="header-right">
-        <button className="auth-button" onClick={logout}>Logout</button>
+        <button className="standard-button" onClick={logout}>Logout</button>
       </div>
     </div>
   )

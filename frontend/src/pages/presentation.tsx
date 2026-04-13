@@ -31,6 +31,7 @@ function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
   const [ slide, setSlide ] = useState<Slide>(null);
   const [ editPresentation, setEditPresentation ] = useState(false);
+  const [ confirmDelete, setConfirmDelete ] = useState(false);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
@@ -182,6 +183,10 @@ function Presentation() {
     doStore(doMofiy, onSuccess);
   }
 
+  const showDeleteConfirmation = () => {
+    setConfirmDelete(true);
+  }
+
   const handleDelete = async () => {
     const doDelete = (newData) => {
       // newData.store.presentations = newData.store.presentations ?? [];
@@ -210,6 +215,11 @@ function Presentation() {
   }
 
   const handleDeleteSlide = async () => {
+    if (presentation.slides.length === 1) {
+      showDeleteConfirmation();
+      return;
+    }
+
     const doDelete = (newData) => {
       newData.store.presentations = newData.store.presentations.map(pres =>
         pres.id === presentationId
@@ -310,7 +320,7 @@ function Presentation() {
               }
             </div>
             <div>
-              <button title="Delete presentation" className="normal-button" onClick={handleDelete}>
+              <button title="Delete presentation" className="normal-button" onClick={showDeleteConfirmation}>
                 <FontAwesomeIcon icon={faTrashCan} size="2x" />
               </button>
             </div>
@@ -357,7 +367,7 @@ function Presentation() {
               { presentation.slides.map(deckSlide => (
                 <button key={deckSlide.number}
                 style={{
-                  ...(slide.number === deckSlide.number && {border: "4px solid black"}),
+                  ...(slide.number === deckSlide.number && {border: "4px solid #999"}),
                 }}
                 className="slide-deck-button"
                 onClick={() => navigate(`/presentation/${presentation.id}/${deckSlide.number}`)}>
@@ -384,6 +394,17 @@ function Presentation() {
               }
             </div>
           </div>
+          { confirmDelete &&
+            <div id="delete-presentation-container">
+              <div id="delete-presentation-form">
+                <p>Are you sure you want to delete the presentation?</p>
+                <div id="delete-confirm-buttons">
+                  <button title="Confirm deletion" className="standard-button" onClick={handleDelete}>Confirm</button>
+                  <button title="Cancel" className="cancel-button" onClick={() => setConfirmDelete(false)}>Cancel</button>
+                </div>
+              </div>
+            </div>
+          }
         </div>
     </>
   );

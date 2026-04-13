@@ -14,11 +14,11 @@ function Home() {
       <div id="welcome-auth-options">
         { token === '' ? (
             <>
-              <button className="auth-button" onClick={() => navigate('/login')}>Sign In</button>
-              <button className="auth-button" onClick={() => navigate('/register')}>Register</button>
+              <button className="standard-button" onClick={() => navigate('/login')}>Sign In</button>
+              <button className="standard-button" onClick={() => navigate('/register')}>Register</button>
             </>
           ) : (
-            <button className="auth-button" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>
+            <button className="standard-button" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>
           )
         }
       </div>
