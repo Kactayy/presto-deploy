@@ -189,7 +189,7 @@
 }
 
 /* create presto form */
-#create-presentation-container {
+#popup-container {
   position: fixed;
   top: 0;
   left: 0;
@@ -406,20 +406,8 @@
 
 
 /* delete slide (confirm delete presentation) */
-#delete-presentation-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-#delete-confirm-buttons {
+#cancel-confirm-buttons {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -438,3 +426,10 @@
   justify-content: center;
 }
 
+
+/* create element form */
+#element-position-flex {
+  display: flex;
+  justify-content: center;
+  
+}

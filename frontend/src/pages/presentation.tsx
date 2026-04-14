@@ -11,6 +11,7 @@ import { faCircleCheck } from '@fortawesome/free-regular-svg-icons';
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
+import { faT } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useStore } from "../context/store";
@@ -29,6 +30,8 @@ type Slide = {
 };
 
 type SlideElement = {
+  text: string | undefined,
+  image: string | undefined,
   width: number,
   height: number,
   x: number,
@@ -41,6 +44,7 @@ function Presentation() {
   const [ slide, setSlide ] = useState<Slide>(null);
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
+  const [ elementCreation, setElementCreation ] = useState(false);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
@@ -274,6 +278,14 @@ function Presentation() {
     doStore(doDelete, onSuccess);
   }
 
+  const openCreateText = () => {
+    add
+  }
+
+  const addText = () => {
+
+  }
+
   const nextSlide = () => {
     if (slide.number < presentation.slides.length - 1 ) {
       navigate(`/presentation/${presentation.id}/${slide.number+1}`);
@@ -337,7 +349,11 @@ function Presentation() {
           <div id="slide-area-container">
             <div id="slide-and-toolbar">
               <div id="slide-container-left">
-
+                { presentation !== null &&
+                  <button title="Delete slide" className="normal-button" onClick={() => openCreateText()}>
+                    <FontAwesomeIcon icon={faT} size="2x" />
+                  </button>
+                }
               </div>
               <div id="slide-container">
                 { presentation === null || presentation.slides.length === 0 ?
@@ -407,7 +423,22 @@ function Presentation() {
             <div id="delete-presentation-container">
               <div id="delete-presentation-form">
                 <p>Are you sure you want to delete the presentation?</p>
-                <div id="delete-confirm-buttons">
+                <div id="cancel-confirm-buttons">
+                  <button title="Confirm deletion" className="standard-button" onClick={handleDelete}>Confirm</button>
+                  <button title="Cancel" className="cancel-button" onClick={() => setConfirmDelete(false)}>Cancel</button>
+                </div>
+              </div>
+            </div>
+          }
+          { elementCreation &&
+            <div id="create-element-container">
+              <div id="create-element-form">
+                <h3>Create Text Area</h3>
+                <p>Width</p>
+                <input type="text" placeholder="1-100"></input>
+                <p>Height</p>
+                <input type="text" placeholder="1-100"></input>
+                <div id="cancel-confirm-buttons">
                   <button title="Confirm deletion" className="standard-button" onClick={handleDelete}>Confirm</button>
                   <button title="Cancel" className="cancel-button" onClick={() => setConfirmDelete(false)}>Cancel</button>
                 </div>

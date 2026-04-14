@@ -128,7 +128,7 @@ export default function CreatePresentation({ onClose }) {
   }
 
   return (
-    <div id="create-presentation-container">
+    <div id="popup-container">
       <form id="create-presentation-form" onSubmit={submitCreatePresentation}>
         <div id="close-create-presentation">
           <button onClick={onClose}>
