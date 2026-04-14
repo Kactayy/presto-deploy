@@ -31,6 +31,7 @@ type Slide = {
 };
 
 type SlideElement = {
+  id: string,
   text: string | undefined,
   image: string | undefined,
   width: number,
@@ -164,7 +165,8 @@ function Presentation() {
   const addSlide = async (addSlideNum) => {
     const doMofiy = (newData) => {
       const newSlide = {
-        number: addSlideNum
+        number: addSlideNum,
+        elements: []
       }
       if (presentation == null) {
         return;
@@ -284,7 +286,7 @@ function Presentation() {
   }
 
   const openCreateText = () => {
-    add
+    // add
   }
 
   const addText = () => {
@@ -368,8 +370,27 @@ function Presentation() {
                       <FontAwesomeIcon icon={faPlus} size="2x" />
                     </button>
                   </div> :
-                  <div>
-
+                  <div id="slide-canvas">
+                    { slide !== null && slide.elements !== null &&
+                      slide.elements.map(element => (
+                        element.text != null &&
+                        <p
+                          key={element.id}
+                          style={{
+                            position: "absolute",
+                            left: element.x,
+                            top: element.y,
+                            width: element.width, 
+                            height: element.height,
+                            zIndex: element.layer,
+                            color: "#000",
+                          }}
+                        >
+                          {element.text}
+                        </p>
+                      
+                      ))
+                    }
                   </div>
                 }
               </div>

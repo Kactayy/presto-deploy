@@ -43,30 +43,45 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
       return;
     }
 
+    const TheId = crypto.randomUUID();
     const NewElement = {
-        text: text,
-        width: width,
-        height: height,
-        x: xPosition,
-        y: yPosition,
-        layer: layer,
-      }
+      id: TheId,
+      text: text,
+      width: width,
+      height: height,
+      x: xPosition,
+      y: yPosition,
+      layer: layer,
+    }
     
     const doMofiy = (newData) => {
 
-      newData.store.presentations.map(pres => {
-        pres.id === presentationId
-          ? pres.slides.map(slide => {
-            slide.number === slideNumber
-              ? slide.elements.push(
-                NewElement
-              )
-              : slide
+      const updatedData = {
+        ...newData,
+        store: {
+          ...newData.store,
+          presentations: newData.store.presentations.map(pres => {
+            return pres.id === presentationId
+              ? {
+                ...pres,
+                slides: pres.slides.map(slide => {
+                  return slide.number == slideNumber
+                    ? {
+                      ...slide,
+                      elements: [
+                        ...(slide.elements ?? []),
+                        NewElement
+                      ]
+                    }
+                    : slide
+                })
+              }
+              : pres
           })
-          : pres
-      });
+        }
+      };
 
-      return newData;
+      return updatedData;
     }
 
     const onSuccess = (newData) => {
@@ -106,7 +121,7 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
           <input type="text" placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
         </div>
         <p>Layer</p>
-        <input type="text" placeholder="1-100" onChange={e => setLayer(Number(e.target.value))}></input>
+        <input type="text" placeholder="0-999" onChange={e => setLayer(Number(e.target.value))}></input>
         
         <div id="cancel-confirm-buttons">
           <button title="Confirm deletion" className="standard-button" onClick={submitCreateElement}>Confirm</button>

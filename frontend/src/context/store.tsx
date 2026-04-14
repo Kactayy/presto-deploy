@@ -30,7 +30,7 @@ export function useStore() {
         }
       );
       if (storePutResponse.status == 200) {
-        console.log(`PUT this data: ${newData}`);
+        console.log(`PUT this data: ${JSON.stringify(newData)}`);
         if (onSuccess) {
           onSuccess(newData);
         }
