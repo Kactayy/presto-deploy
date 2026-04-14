@@ -34,54 +34,7 @@ export default function CreatePresentation({ onClose }) {
       setErrorMessage("Cannot have empty description.");
       return;
     }
-    // if (!file) {
-    //   setErrorMessage("Cannot have empty description.");
-    //   return;
-    // }
-    // submitLogin(loginBody)
-    // try {
-    //   const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
-    //     {
-    //       headers: {
-    //         'Authorization': `Bearer ${token}`
-    //       }
-    //     }
-    //   );
-
-    //   let newData = storeGetResponse.data;
-    //   newData.store.presentations = newData.store.presentations || [];
-
-    //   let image;
-    //   if (file) {
-    //     image = await fileToBase64(file);
-    //   }
-    //   newData.store.presentations.push({
-    //     id: crypto.randomUUID(),
-    //     name: name,
-    //     description: description,
-    //     thumbnail: image || null,
-    //     slides: [], 
-    //   })
     
-    //   const storePutResponse = await axios.put(`${backendConfig.BACKEND_URL}/store`, 
-
-    //       newData
-    //     ,
-    //     {
-    //       headers: {
-    //         'Authorization': `Bearer ${token}`
-    //       }
-    //     }
-    //   );
-    //   if (storePutResponse.status == 200) {
-    //     console.log(`PUT this data: ${newData}`);
-    //   }
-    // } catch (error) {
-    //   console.log(`Issue saving information: ${error}`);
-    //   if (error) {
-    //     alert(`Issue saving information: ${error}`);
-    //   }
-    // }
     let image;
     if (file) {
       image = await fileToBase64(file);
@@ -103,19 +56,6 @@ export default function CreatePresentation({ onClose }) {
 
       return newData;
     }
-
-    // const onSuccess = (newData) => {
-    //   navigate(`/presentation/${presentationId}/${addSlideNum}`);
-    //   newData.store.presentations.forEach((pres) => {
-    //     if (pres.id === presentationId) {
-    //       pres.slides.forEach(aSlide => {
-    //         if (aSlide.number === addSlideNum) {
-    //           setSlide(aSlide);
-    //         }
-    //       });
-    //     }
-    //   });
-    // }
 
     doStore(doMofiy, onClose);
     // onClose();

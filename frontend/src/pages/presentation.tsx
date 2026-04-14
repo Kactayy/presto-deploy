@@ -15,6 +15,7 @@ import { faT } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useStore } from "../context/store";
+import CreateElement from "../components/createElement";
 
 type Presentation = {
   id: string,
@@ -278,6 +279,10 @@ function Presentation() {
     doStore(doDelete, onSuccess);
   }
 
+  const closeCreateElement = () => {
+    setElementCreation(false);
+  }
+
   const openCreateText = () => {
     add
   }
@@ -350,7 +355,7 @@ function Presentation() {
             <div id="slide-and-toolbar">
               <div id="slide-container-left">
                 { presentation !== null &&
-                  <button title="Delete slide" className="normal-button" onClick={() => openCreateText()}>
+                  <button title="Add text" className="normal-button" onClick={() => setElementCreation(true)}>
                     <FontAwesomeIcon icon={faT} size="2x" />
                   </button>
                 }
@@ -420,7 +425,7 @@ function Presentation() {
             </div>
           </div>
           { confirmDelete &&
-            <div id="delete-presentation-container">
+            <div id="popup-container">
               <div id="delete-presentation-form">
                 <p>Are you sure you want to delete the presentation?</p>
                 <div id="cancel-confirm-buttons">
@@ -431,19 +436,11 @@ function Presentation() {
             </div>
           }
           { elementCreation &&
-            <div id="create-element-container">
-              <div id="create-element-form">
-                <h3>Create Text Area</h3>
-                <p>Width</p>
-                <input type="text" placeholder="1-100"></input>
-                <p>Height</p>
-                <input type="text" placeholder="1-100"></input>
-                <div id="cancel-confirm-buttons">
-                  <button title="Confirm deletion" className="standard-button" onClick={handleDelete}>Confirm</button>
-                  <button title="Cancel" className="cancel-button" onClick={() => setConfirmDelete(false)}>Cancel</button>
-                </div>
-              </div>
-            </div>
+            <CreateElement
+            presentationId={presentationId}
+            slideNumber={slideNumber}
+            onClose={closeCreateElement}
+            setSlide={setSlide} />
           }
         </div>
     </>

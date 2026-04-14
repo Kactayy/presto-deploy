@@ -294,8 +294,8 @@
 
 #slide-container {
   background-color: #FFF;
-  width: 400px;
-  height: 400px;
+  width: 500px;
+  height: 500px;
 }
 
 #empty-slide {
@@ -375,7 +375,7 @@
   align-items: center;
   column-gap: 20px;
 
-  height: 200px;
+  /* height: 160; */
   margin: 40px auto;
 }
 
@@ -428,8 +428,32 @@
 
 
 /* create element form */
+#create-element-form {
+  background: #fff;
+  color: #333;
+  padding: 20px 20px;
+  border-radius: 8px;
+  min-width: 300px;
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#create-element-form > p {
+  text-align: left;
+  margin: 16px 4px;
+}
+
 #element-position-flex {
   display: flex;
   justify-content: center;
-  
+  align-items: center;
+  margin: 16px 0px 0px;
+}
+
+#element-position-flex > input {
+  margin: 0px 10px 0px 4px;
+  padding: 6px 0px;
 }

@@ -1,10 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
-import { fileToBase64 } from '../helpers/helper';
 
 export default function CreateElement ({ presentationId, slideNumber, onClose, setSlide }) {
   const [text, setText] = useState('');
@@ -21,6 +18,10 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
 
   const submitCreateElement = async (e) => {
     e.preventDefault();
+    if (text === "") {
+      setErrorMessage("'Text' cannot be empty.");
+      return;
+    }
     if (height > 100 || height < 0) {
       setErrorMessage("Height must be between 0-100.");
       return;
@@ -88,11 +89,12 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
   }
 
   return (
-    <div id="create-element-container">
+    <div id="popup-container">
       <div id="create-element-form">
         <h3>Create Text Area</h3>
+        <p className="error-text">{errorMessage}</p>
         <p>Text</p>
-        <input type="text" placeholder="my text" onChange={e => setText(Number(e.target.value))}></input>
+        <input type="text" placeholder="my text" onChange={e => setText(e.target.value)}></input>
         <p>Width</p>
         <input type="text" placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
         <p>Height</p>
