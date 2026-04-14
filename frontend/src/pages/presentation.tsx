@@ -40,7 +40,7 @@ type SlideElement = {
   y: number,
   layer: number,
   fontSize: number | undefined,
-  color: string | undefined,
+  color: string,
 };
 
 function Presentation() {
@@ -49,6 +49,7 @@ function Presentation() {
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
   const [ elementCreation, setElementCreation ] = useState(false);
+  const [ editElement, setEditElement ] = useState<SlideElement | null>(null);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
@@ -285,6 +286,7 @@ function Presentation() {
 
   const closeCreateElement = () => {
     setElementCreation(false);
+    setEditElement(null);
   }
 
   const openCreateText = () => {
@@ -321,14 +323,14 @@ function Presentation() {
                   { editPresentation ?
                     <div id="presentation-details">
                       <div id="presentation-name">
-                        <input type="text" onChange={(e) => setEditedName(e.target.value)} ></input>
+                        <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} ></input>
                         <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
                           <FontAwesomeIcon icon={faCircleCheck} size="2x" />
                         </button>
                       </div>
-                      <input type="text" onChange={(e) => setEditedDescription(e.target.value)} ></input>
+                      <input type="text" value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} ></input>
                       <div id="thumbnail-edit">
-                        <p>Change thumbnail: </p> 
+                        <p>Change thumbnail: </p>
                         <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
                       </div>
                     </div>
@@ -378,6 +380,7 @@ function Presentation() {
                         element.text != null &&
                         <p
                           key={element.id}
+                          onDoubleClick={() => {setElementCreation(true); setEditElement(element)}}
                           style={{
                             position: "absolute",
                             left: `${element.x}%`,
@@ -467,7 +470,8 @@ function Presentation() {
             presentationId={presentationId}
             slideNumber={slideNumber}
             onClose={closeCreateElement}
-            setSlide={setSlide} />
+            setPresentation={setPresentation}
+            element={editElement}/>
           }
         </div>
     </>

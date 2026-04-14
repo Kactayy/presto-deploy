@@ -1,20 +1,20 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useAuth } from '../context/authContext';
+// import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
 
-export default function CreateElement ({ presentationId, slideNumber, onClose, setSlide }) {
-  const [text, setText] = useState('');
-  const [color, setColor] = useState('');
-  const [fontSize, setFontSize] = useState(10);
-  const [height, setHeight] = useState(10);
-  const [width, setWidth] = useState(10);
-  const [xPosition, setXPosition] = useState(0);
-  const [yPosition, setYPosition] = useState(0);
-  const [layer, setLayer] = useState(0);
+export default function CreateElement ({ presentationId, slideNumber, onClose, setPresentation, element }) {
+  const [text, setText] = useState(element?.text ?? '');
+  const [color, setColor] = useState(element?.color ?? '#000');
+  const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
+  const [height, setHeight] = useState(element?.height ?? 10);
+  const [width, setWidth] = useState(element?.width ?? 10);
+  const [xPosition, setXPosition] = useState(element?.x ?? 0);
+  const [yPosition, setYPosition] = useState(element?.y ?? 0);
+  const [layer, setLayer] = useState(element?.layer ?? 0);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const { token } = useAuth();
+  // const { token } = useAuth();
   const navigate = useNavigate();
   const { doStore } = useStore();
 
@@ -45,9 +45,9 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
       return;
     }
 
-    const TheId = crypto.randomUUID();
+    // const TheId = crypto.randomUUID();
     const NewElement = {
-      id: TheId,
+      id: element?.id ?? crypto.randomUUID(),
       text: text,
       color: color,
       fontSize: fontSize,
@@ -69,15 +69,29 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
               ? {
                 ...pres,
                 slides: pres.slides.map(slide => {
-                  return slide.number == slideNumber
-                    ? {
-                      ...slide,
-                      elements: [
-                        ...(slide.elements ?? []),
-                        NewElement
-                      ]
-                    }
-                    : slide
+                  if (element == null) {
+                    return slide.number == slideNumber
+                      ? {
+                        ...slide,
+                        elements: [
+                          ...(slide.elements ?? []),
+                          NewElement
+                        ]
+                      }
+                      : slide
+                  } else {
+                    console.log(`ediiting the thungifig ${NewElement.id === element.id} or ${NewElement.x}`);
+                    return slide.number == slideNumber
+                      ? {
+                        ...slide,
+                        elements: slide.elements.map(elem => {
+                          return elem.id === element.id
+                            ? NewElement
+                            : elem
+                        })
+                      }
+                      : slide
+                  }
                 })
               }
               : pres
@@ -93,12 +107,26 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
       navigate(`/presentation/${presentationId}/${slideNumber}`);
       newData.store.presentations.forEach((pres) => {
         if (pres.id === presentationId) {
-          pres.slides.forEach(slide => {
-            if (slide.number === slideNumber) {
-              slide.elements.push(NewElement);
-              setSlide(slide);
-            }
-          });
+          setPresentation(pres);
+          // pres.slides.forEach(slide => {
+          //   if (slide.number === slideNumber) {
+          //     let aSlide = slide;
+          //     if (element == null) {
+          //       aSlide.elements.push(NewElement);
+          //     } else {
+          //       aSlide = {
+          //         ...aSlide,
+          //         elements: slide.elements.map(elem => {
+          //           return elem.id === element.id
+          //             ? NewElement
+          //             : elem
+          //           })
+          //       }
+          //     }
+          //     setSlide(aSlide);
+
+          //   }
+          // });
         }
       });
       onClose();
@@ -113,23 +141,23 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
         <h3>Create Text Area</h3>
         <p className="error-text">{errorMessage}</p>
         <p>Text</p>
-        <input type="text" placeholder="my text" onChange={e => setText(e.target.value)}></input>
+        <input type="text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
         <p>Font Size</p>
-        <input type="text" placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
+        <input type="text" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
         <p>Color (HEX)</p>
-        <input type="text" placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
+        <input type="text" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
         <p>Width</p>
-        <input type="text" placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
+        <input type="text" value={width} placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
         <p>Height</p>
-        <input type="text" placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>
+        <input type="text" value={height} placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>
         <div id="element-position-flex">
           <p>X:</p>
-          <input type="text" placeholder="1-100" onChange={e => setXPosition(Number(e.target.value))}></input>
+          <input type="text" value={xPosition} placeholder="1-100" onChange={e => setXPosition(Number(e.target.value))}></input>
           <p>Y:</p>
-          <input type="text" placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
+          <input type="text" value={yPosition} placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
         </div>
         <p>Layer</p>
-        <input type="text" placeholder="0-999" onChange={e => setLayer(Number(e.target.value))}></input>
+        <input type="text" value={layer} placeholder="0-999" onChange={e => setLayer(Number(e.target.value))}></input>
         
         <div id="cancel-confirm-buttons">
           <button title="Confirm deletion" className="standard-button" onClick={submitCreateElement}>Confirm</button>
