@@ -5,6 +5,8 @@ import { useStore } from "../context/store";
 
 export default function CreateElement ({ presentationId, slideNumber, onClose, setSlide }) {
   const [text, setText] = useState('');
+  const [color, setColor] = useState('');
+  const [fontSize, setFontSize] = useState(10);
   const [height, setHeight] = useState(10);
   const [width, setWidth] = useState(10);
   const [xPosition, setXPosition] = useState(0);
@@ -47,6 +49,8 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
     const NewElement = {
       id: TheId,
       text: text,
+      color: color,
+      fontSize: fontSize,
       width: width,
       height: height,
       x: xPosition,
@@ -110,6 +114,10 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
         <p className="error-text">{errorMessage}</p>
         <p>Text</p>
         <input type="text" placeholder="my text" onChange={e => setText(e.target.value)}></input>
+        <p>Font Size</p>
+        <input type="text" placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
+        <p>Color (HEX)</p>
+        <input type="text" placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
         <p>Width</p>
         <input type="text" placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
         <p>Height</p>

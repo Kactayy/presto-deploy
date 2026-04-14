@@ -39,6 +39,8 @@ type SlideElement = {
   x: number,
   y: number,
   layer: number,
+  fontSize: number | undefined,
+  color: string | undefined,
 };
 
 function Presentation() {
@@ -378,12 +380,16 @@ function Presentation() {
                           key={element.id}
                           style={{
                             position: "absolute",
-                            left: element.x,
-                            top: element.y,
-                            width: element.width, 
-                            height: element.height,
+                            left: `${element.x}%`,
+                            top: `${element.y}%`,
+                            width: `${element.width}%`,
+                            height: `${element.height}%`,
                             zIndex: element.layer,
-                            color: "#000",
+                            color: element.color || "#000",
+                            fontSize: element.fontSize || "1.0em",
+                            margin: "0px",
+                            border: "1px solid #888",
+                            textAlign: "left",
                           }}
                         >
                           {element.text}
