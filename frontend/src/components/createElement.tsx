@@ -2,10 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 // import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
+// import type { SlideElement, SlideElementType } from "../helpers/helper";
+import { fileToBase64 } from '../helpers/helper';
 
-export default function CreateElement ({ presentationId, slideNumber, onClose, setPresentation, element }) {
+export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }) {
   const [text, setText] = useState(element?.text ?? '');
   const [color, setColor] = useState(element?.color ?? '#000');
+  const [image, setImage] = useState(element?.image ?? null);
   const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
   const [height, setHeight] = useState(element?.height ?? 10);
   const [width, setWidth] = useState(element?.width ?? 10);
@@ -20,8 +23,20 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
 
   const submitCreateElement = async (e) => {
     e.preventDefault();
-    if (text === "") {
+    if (elementType === "TEXTBLOCK" && text === "") {
       setErrorMessage("'Text' cannot be empty.");
+      return;
+    }
+    if (elementType === "TEXTBLOCK" && fontSize === "") {
+      setErrorMessage("Font size cannot be empty.");
+      return;
+    }
+    if (elementType === "TEXTBLOCK" && color === "") {
+      setErrorMessage("Must specify color.");
+      return;
+    }
+    if (elementType === "IMAGE" && image == null) {
+      setErrorMessage("Must provide image.");
       return;
     }
     if (height > 100 || height < 0) {
@@ -45,12 +60,19 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
       return;
     }
 
+    let imageFile = undefined;
+    if (elementType === "IMAGE" && image) {
+      imageFile = await fileToBase64(image);
+    }
+
     // const TheId = crypto.randomUUID();
     const NewElement = {
       id: element?.id ?? crypto.randomUUID(),
-      text: text,
-      color: color,
-      fontSize: fontSize,
+      elementType: elementType,
+      text: elementType === "TEXTBLOCK" ? text : undefined,
+      color: elementType === "TEXTBLOCK" ? color: undefined,
+      fontSize: elementType === "TEXTBLOCK" ? fontSize: undefined,
+      image: imageFile,
       width: width,
       height: height,
       x: xPosition,
@@ -135,18 +157,34 @@ export default function CreateElement ({ presentationId, slideNumber, onClose, s
     doStore(doMofiy, onSuccess);
   }
 
+  const handleImage = (files) => {
+    if (files[0]) {
+      setImage(files[0]);
+    }
+  }
+
   return (
     <div id="popup-container">
       <div id="create-element-form">
         <h3>Create Text Area</h3>
         <p className="error-text">{errorMessage}</p>
-        <p>Text</p>
-        <input type="text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
-        <p>Font Size</p>
-        <input type="text" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
-        <p>Color (HEX)</p>
-        <input type="text" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
-        <p>Width</p>
+        { elementType === "TEXTBLOCK" &&
+        <>
+          <p>Text</p>
+          <input type="text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
+          <p>Font Size</p>
+          <input type="text" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
+          <p>Color (HEX)</p>
+          <input type="text" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
+        </>
+        }
+        { elementType === "IMAGE" &&
+        <>
+          <p>Image</p>
+          <input type="file" title="Choose image" onChange={e => handleImage(e.target.files)}></input>
+        </>
+        }
+        <p>Width</p>  
         <input type="text" value={width} placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
         <p>Height</p>
         <input type="text" value={height} placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>

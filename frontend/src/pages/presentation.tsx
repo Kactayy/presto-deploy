@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
 import { fileToBase64 } from '../helpers/helper';
+import type { Presentation, Slide, SlideElement, SlideElementType } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -12,43 +13,44 @@ import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
 import { faT } from '@fortawesome/free-solid-svg-icons';
+import { faImage } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useStore } from "../context/store";
 import CreateElement from "../components/createElement";
 
-type Presentation = {
-  id: string,
-  name: string;
-  description: string;
-  thumbnail: string,
-  slides: Slide[];
-};
+// type Presentation = {
+//   id: string,
+//   name: string;
+//   description: string;
+//   thumbnail: string,
+//   slides: Slide[];
+// };
 
-type Slide = {
-  number: number,
-  elements: SlideElement[],
-};
+// type Slide = {
+//   number: number,
+//   elements: SlideElement[],
+// };
 
-type SlideElement = {
-  id: string,
-  text: string | undefined,
-  image: string | undefined,
-  width: number,
-  height: number,
-  x: number,
-  y: number,
-  layer: number,
-  fontSize: number | undefined,
-  color: string,
-};
+// type SlideElement = {
+//   id: string,
+//   text: string | undefined,
+//   image: string | undefined,
+//   width: number,
+//   height: number,
+//   x: number,
+//   y: number,
+//   layer: number,
+//   fontSize: number | undefined,
+//   color: string,
+// };
 
 function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
   const [ slide, setSlide ] = useState<Slide>(null);
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
-  const [ elementCreation, setElementCreation ] = useState(false);
+  const [ elementCreation, setElementCreation ] = useState<SlideElementType | null>(null);
   const [ editElement, setEditElement ] = useState<SlideElement | null>(null);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
@@ -285,7 +287,7 @@ function Presentation() {
   }
 
   const closeCreateElement = () => {
-    setElementCreation(false);
+    setElementCreation(null);
     setEditElement(null);
   }
 
@@ -361,9 +363,14 @@ function Presentation() {
             <div id="slide-and-toolbar">
               <div id="slide-container-left">
                 { presentation !== null &&
-                  <button title="Add text" className="normal-button" onClick={() => setElementCreation(true)}>
+                  <>
+                  <button title="Add text" className="normal-button" onClick={() => {const newElem: SlideElementType = "TEXTBLOCK"; setElementCreation(newElem)}}>
                     <FontAwesomeIcon icon={faT} size="2x" />
                   </button>
+                  <button title="Add image" className="normal-button" onClick={() => {const newElem: SlideElementType = "IMAGE"; setElementCreation(newElem)}}>
+                    <FontAwesomeIcon icon={faImage} size="2x" />
+                  </button>
+                  </>
                 }
               </div>
               <div id="slide-container">
@@ -376,29 +383,52 @@ function Presentation() {
                   </div> :
                   <div id="slide-canvas">
                     { slide !== null && slide.elements !== null &&
-                      slide.elements.map(element => (
-                        element.text != null &&
-                        <p
-                          key={element.id}
-                          onDoubleClick={() => {setElementCreation(true); setEditElement(element)}}
-                          style={{
-                            position: "absolute",
-                            left: `${element.x}%`,
-                            top: `${element.y}%`,
-                            width: `${element.width}%`,
-                            height: `${element.height}%`,
-                            zIndex: element.layer,
-                            color: element.color || "#000",
-                            fontSize: element.fontSize || "1.0em",
-                            margin: "0px",
-                            border: "1px solid #888",
-                            textAlign: "left",
-                          }}
-                        >
-                          {element.text}
-                        </p>
-                      
-                      ))
+                      slide.elements.map(element => {
+                        if (element.elementType == "TEXTBLOCK") {
+                          return (
+                            <p
+                            key={element.id}
+                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
+                            style={{
+                              position: "absolute",
+                              left: `${element.x}%`,
+                              top: `${element.y}%`,
+                              width: `${element.width}%`,
+                              height: `${element.height}%`,
+                              zIndex: element.layer,
+                              color: element.color || "#000",
+                              fontSize: element.fontSize || "1.0em",
+                              margin: "0px",
+                              border: "1px solid rgba(0,0,0,0.2)",
+                              textAlign: "left",
+                            }}
+                            >
+                              {element.text}
+                            </p>
+                          )
+                        }
+                          // console.log(`vhat? ${JSON.stringify(element)}`);
+                        if (element.elementType == "IMAGE" && element.image != null) {
+                          return (
+                          <img
+                            key={element.id}
+                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
+                            src={element.image}
+                            style={{
+                              position: "absolute",
+                              left: `${element.x}%`,
+                              top: `${element.y}%`,
+                              width: `${element.width}%`,
+                              height: `${element.height}%`,
+                              zIndex: element.layer,
+                              margin: "0px",
+                              border: "1px solid rgba(0,0,0,0.2)",
+                            }}
+                          >
+                          </img>
+                          )
+                        }
+                      })
                     }
                   </div>
                 }
@@ -465,13 +495,14 @@ function Presentation() {
               </div>
             </div>
           }
-          { elementCreation &&
+          { elementCreation !== null &&
             <CreateElement
             presentationId={presentationId}
             slideNumber={slideNumber}
             onClose={closeCreateElement}
             setPresentation={setPresentation}
-            element={editElement}/>
+            element={editElement}
+            elementType={elementCreation}/>
           }
         </div>
     </>
