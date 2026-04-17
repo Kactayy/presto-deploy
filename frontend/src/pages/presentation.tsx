@@ -55,6 +55,8 @@ function Presentation() {
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
+  const [selectedElement, setSelected] = useState<SlideElement | null>(null);
+  const [draggingElementId, setDraggingElementId] = useState<string | null>(null);
 
   const navigate = useNavigate();
 
@@ -386,9 +388,8 @@ function Presentation() {
                       slide.elements.map(element => {
                         if (element.elementType == "TEXTBLOCK") {
                           return (
-                            <p
+                            <div
                             key={element.id}
-                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
                             style={{
                               position: "absolute",
                               left: `${element.x}%`,
@@ -396,16 +397,47 @@ function Presentation() {
                               width: `${element.width}%`,
                               height: `${element.height}%`,
                               zIndex: element.layer,
-                              color: element.color || "#000",
-                              fontSize: element.fontSize || "1.0em",
-                              margin: "0px",
                               border: "1px solid rgba(0,0,0,0.2)",
-                              textAlign: "left",
-                              overflowY: 'auto',
                             }}
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              setSelectedElement(element);
+                              setDraggingElementId(element.id);
+                            }}
+                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
                             >
-                              {element.text}
-                            </p>
+                              {["tl", "tr", "bl", "br"].map(corner => (
+                                <div
+                                  key={corner}
+                                  style={{
+                                    position: "absolute",
+                                    width: 5,
+                                    height: 5,
+                                    background: "black",
+                                    ...(corner === "tl" && { top: -4, left: -4 }),
+                                    ...(corner === "tr" && { top: -4, right: -4 }),
+                                    ...(corner === "bl" && { bottom: -4, left: -4 }),
+                                    ...(corner === "br" && { bottom: -4, right: -4 }),
+                                    cursor: "nwse-resize",
+                                  }}
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                  }}
+                                />
+                              ))}
+                              <p
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                color: element.color || "#000",
+                                fontSize: element.fontSize || "1.0em",
+                                textAlign: "left",
+                                overflowY: 'auto',
+                              }}
+                              >
+                                {element.text}
+                              </p>
+                            </div>
                           )
                         }
                           // console.log(`vhat? ${JSON.stringify(element)}`);
