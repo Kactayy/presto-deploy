@@ -47,7 +47,7 @@ import CreateElement from "../components/createElement";
 
 function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
-  const [ slide, setSlide ] = useState<Slide>(null);
+  const [ slideNum, setSlideNum ] = useState(0);
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
   const [ elementCreation, setElementCreation ] = useState<SlideElementType | null>(null);
@@ -55,8 +55,8 @@ function Presentation() {
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
-  const [selectedElement, setSelected] = useState<SlideElement | null>(null);
-  const [draggingElementId, setDraggingElementId] = useState<string | null>(null);
+  const [selectedElement, setSelectedElement] = useState<SlideElement | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
 
   const navigate = useNavigate();
 
@@ -80,7 +80,7 @@ function Presentation() {
           if (pres.id === presentationId) {
             setPresentation( pres );
             if (pres.slides[slideNumber]) {
-              setSlide(pres.slides[slideNumber]);
+              setSlideNum(slideNumber);
             }
           }
         });
@@ -97,7 +97,7 @@ function Presentation() {
   useEffect(() => {
     if (presentation) {
       if (presentation.slides[slideNumber]) {
-        setSlide(presentation.slides[slideNumber]);
+        setSlideNum(slideNumber);
       } else {
         if (slideNumber !== 0) {
           navigate(`/presentation/${presentationId}/${0}`);
@@ -120,7 +120,7 @@ function Presentation() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [slide, presentation]);
+  }, [slideNum, presentation]);
   
 
   const startEditing = () => {
@@ -196,7 +196,7 @@ function Presentation() {
         if (pres.id === presentationId) {
           pres.slides.forEach(aSlide => {
             if (aSlide.number === addSlideNum) {
-              setSlide(aSlide);
+              setSlideNum(aSlide.number);
             }
           });
         }
@@ -249,11 +249,11 @@ function Presentation() {
           ? {
               ...pres,
               slides: pres.slides
-                  .filter(s => s.number !== slide.number)
+                  .filter(s => s.number !== slideNum)
                   .map(s => ({
                     ...s,
                     number:
-                      s.number > slide.number
+                      s.number > slideNum
                         ? s.number - 1
                         : s.number
                   }))
@@ -261,11 +261,12 @@ function Presentation() {
           : pres
       );
 
+      // const slide = presentation.slides.filter(sl -> sl.number === slideNum);
       newData.store.presentations.forEach((pres) => {
         if (pres.id === presentationId) {
           pres.slides.forEach(aSlide => {
-            if (aSlide.number > slide.number) {
-              setSlide(aSlide);
+            if (aSlide.number > slideNum) {
+              setSlideNum(aSlide.number);
             }
           });
         }
@@ -282,7 +283,7 @@ function Presentation() {
       });
 
       prevSlide();
-      console.log(`success, updating page slide num '${slideNumber}' curslidenum ${slide.number}`);
+      // console.log(`success, updating page slide num '${slideNumber}' curslidenum ${slide.number}`);
     }
 
     doStore(doDelete, onSuccess);
@@ -302,17 +303,78 @@ function Presentation() {
   }
 
   const nextSlide = () => {
-    if (slide.number < presentation.slides.length - 1 ) {
-      navigate(`/presentation/${presentation.id}/${slide.number+1}`);
+    if (slideNum < presentation.slides.length - 1 ) {
+      navigate(`/presentation/${presentation.id}/${slideNum+1}`);
     }
   }
 
   const prevSlide = () => {
-    if (slide.number > 0) {
-      navigate(`/presentation/${presentation.id}/${slide.number-1}`);
+    if (slideNum > 0) {
+      navigate(`/presentation/${presentation.id}/${slideNum-1}`);
     }
   }
+  
+  const updateElementPosition = (id: string, x: number, y: number) => {
+    doStore(data => ({
+      ...data,
+      presentations: data.presentations.map(p =>
+        p.id === presentationId
+          ? {
+              ...p,
+              slides: p.slides.map(s =>
+                s.number === slideNumber
+                  ? {
+                      ...s,
+                      elements: s.elements.map(el =>
+                        el.id === id
+                          ? { ...el, x, y }
+                          : el
+                      )
+                    }
+                  : s
+              )
+            }
+          : p
+      )
+    }));
+    setPresentation()
+  };
 
+  const startDrag = (element, e) => {
+    console.log(`startin dragfd`);
+    e.stopPropagation();
+
+    const rect = e.currentTarget.getBoundingClientRect();
+
+    const offsetX = e.clientX - rect.left;
+    const offsetY = e.clientY - rect.top;
+
+    setSelectedElement(element);
+    setDragging({
+      id: element.id,
+      offsetX,
+      offsetY,
+    });
+  }
+
+  const dragElement = (element, e) => {
+    if (!dragging) return;
+    console.log(`doing drag`);
+
+    const canvas = e.currentTarget.getBoundingClientRect();
+
+    const x =
+      ((e.clientX - canvas.left - dragging.offsetX) / 600) * 100;
+
+    const y =
+      ((e.clientY - canvas.top - dragging.offsetY) / 600) * 100;
+
+    
+    
+    updateElementPosition(element.id, x, y);
+  }
+
+  
   return (
     <>
         <Header />
@@ -376,35 +438,54 @@ function Presentation() {
                 }
               </div>
               <div id="slide-container">
-                { presentation === null || presentation.slides.length === 0 ?
+                { presentation == null || presentation.slides.length === 0 ?
                   <div id="empty-slide">
                     <h3 className="error-text">No slides!</h3>
                     <button title="Add slide" className="normal-button" onClick={() => addSlide(0)}>
                       <FontAwesomeIcon icon={faPlus} size="2x" />
                     </button>
                   </div> :
-                  <div id="slide-canvas">
-                    { slide !== null && slide.elements !== null &&
+                  <div
+                  id="slide-canvas"
+                  // onMouseMove={(e) => {
+                  //   if (draggingId) {
+                  //     // handle dragging
+                  //   }
+
+                  //   if (resizing) {
+                  //     // handle resizing (later)
+                  //   }
+                  // }}
+                  // onMouseUp={() => {
+                  //   setDraggingId(null);
+                  //   setResizing(null);
+                  // }}
+                  onClick={(e) => setSelectedElement(null)}
+                  >
+                    {presentation && presentation.slides
+                    .filter(sl => sl.number == slideNum && sl.elements)
+                    .map(slide =>
                       slide.elements.map(element => {
-                        if (element.elementType == "TEXTBLOCK") {
+                        if (element.elementType === "TEXTBLOCK") {
                           return (
                             <div
-                            key={element.id}
-                            style={{
-                              position: "absolute",
-                              left: `${element.x}%`,
-                              top: `${element.y}%`,
-                              width: `${element.width}%`,
-                              height: `${element.height}%`,
-                              zIndex: element.layer,
-                              border: "1px solid rgba(0,0,0,0.2)",
-                            }}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              setSelectedElement(element);
-                              setDraggingElementId(element.id);
-                            }}
-                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
+                              key={element.id}
+                              style={{
+                                position: "absolute",
+                                left: `${element.x}%`,
+                                top: `${element.y}%`,
+                                width: `${element.width}%`,
+                                height: `${element.height}%`,
+                                zIndex: element.layer,
+                                border: "1px solid rgba(0,0,0,0.2)",
+                              }}
+                              onMouseDown={(e) => startDrag(element, e)}
+                              onMouseUp={() => setDragging(null)}
+                              onMouseMove={(e) => dragElement(element, e)}
+                              onDoubleClick={() => {
+                                setElementCreation(element.elementType);
+                                setEditElement(element);
+                              }}
                             >
                               {["tl", "tr", "bl", "br"].map(corner => (
                                 <div
@@ -420,55 +501,57 @@ function Presentation() {
                                     ...(corner === "br" && { bottom: -4, right: -4 }),
                                     cursor: "nwse-resize",
                                   }}
-                                  onMouseDown={(e) => {
-                                    e.stopPropagation();
-                                  }}
+                                  onMouseDown={(e) => e.stopPropagation()}
                                 />
                               ))}
+
                               <p
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                color: element.color || "#000",
-                                fontSize: element.fontSize || "1.0em",
-                                textAlign: "left",
-                                overflowY: 'auto',
-                              }}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  color: element.color || "#000",
+                                  fontSize: element.fontSize || "1.0em",
+                                  textAlign: "left",
+                                  overflowY: "auto",
+                                }}
                               >
                                 {element.text}
                               </p>
                             </div>
-                          )
+                          );
                         }
-                          // console.log(`vhat? ${JSON.stringify(element)}`);
-                        if (element.elementType == "IMAGE" && element.image != null) {
+
+                        if (element.elementType === "IMAGE" && element.image) {
                           return (
-                          <img
-                            key={element.id}
-                            onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
-                            src={element.image}
-                            alt={element.text || "My image"}
-                            style={{
-                              position: "absolute",
-                              left: `${element.x}%`,
-                              top: `${element.y}%`,
-                              width: `${element.width}%`,
-                              height: `${element.height}%`,
-                              zIndex: element.layer,
-                              margin: "0px",
-                              border: "1px solid rgba(0,0,0,0.2)",
-                            }}
-                          >
-                          </img>
-                          )
+                            <img
+                              key={element.id}
+                              src={element.image}
+                              alt={element.text || "My image"}
+                              onDoubleClick={() => {
+                                setElementCreation(element.elementType);
+                                setEditElement(element);
+                              }}
+                              style={{
+                                position: "absolute",
+                                left: `${element.x}%`,
+                                top: `${element.y}%`,
+                                width: `${element.width}%`,
+                                height: `${element.height}%`,
+                                zIndex: element.layer,
+                                border: "1px solid rgba(0,0,0,0.2)",
+                              }}
+                            />
+                          );
                         }
+
+                        return null;
                       })
-                    }
+                    )}
                   </div>
                 }
               </div>
               <div id="slide-container-right">
-                { presentation !== null &&
+                { presentation &&
                   <button title="Delete slide" className="normal-button" onClick={handleDeleteSlide}>
                     <FontAwesomeIcon icon={faTrashCan} size="2x" />
                   </button>
@@ -476,45 +559,50 @@ function Presentation() {
               </div>
             </div>
             <div id="slide-deck">
-              { presentation !== null && slide !== null &&
-              <>
-              { presentation.slides.length > 1 &&
-                <button title="Previous slide"
-                className="normal-button"
-                onClick={prevSlide}
-                style={{
-                  ...(slide.number === 0 && {opacity: "0.5"}),
-                }}>
-                  <FontAwesomeIcon icon={faAngleLeft} size="2x" />
-                </button>
-              }
-              { presentation.slides.map(deckSlide => (
-                <button key={deckSlide.number}
-                style={{
-                  ...(slide.number === deckSlide.number && {border: "4px solid #999"}),
-                }}
-                className="slide-deck-button"
-                onClick={() => navigate(`/presentation/${presentation.id}/${deckSlide.number}`)}>
-                  <div className="slide-deck-number">
-                    <p>{deckSlide.number}</p>
-                  </div>
-                </button>
-              ))}
-              <button title="Add slide" className="normal-button" onClick={() => addSlide(presentation.slides.length)}>
-                <FontAwesomeIcon icon={faPlus} size="2x" />
-              </button>
-              { presentation.slides.length > 1 &&
-                <button title="Next slide"
-                className="normal-button"
-                onClick={nextSlide}
-                style={{
-                  ...(slide.number >= presentation.slides.length - 1 && {opacity: "0.5"}),
-                }}
-                >
-                  <FontAwesomeIcon icon={faAngleRight} size="2x" />
-                </button>
-              }
-              </>
+              {presentation && presentation.slides
+                .filter(sl => sl.number == slideNum && sl.elements)
+                .map(slide => {
+                return (
+                <>
+                  { presentation.slides.length > 1 &&
+                    <button
+                    title="Previous slide"
+                    className="normal-button"
+                    onClick={prevSlide}
+                    style={{
+                      ...(slide.number === 0 && {opacity: "0.5"}),
+                    }}>
+                      <FontAwesomeIcon icon={faAngleLeft} size="2x" />
+                    </button>
+                  }
+                  { presentation.slides.map(deckSlide => (
+                    <button key={deckSlide.number}
+                    style={{
+                      ...(slide.number === deckSlide.number && {border: "4px solid #999"}),
+                    }}
+                    className="slide-deck-button"
+                    onClick={() => navigate(`/presentation/${presentation.id}/${deckSlide.number}`)}>
+                      <div className="slide-deck-number">
+                        <p>{deckSlide.number}</p>
+                      </div>
+                    </button>
+                  ))}
+                  <button title="Add slide" className="normal-button" onClick={() => addSlide(presentation.slides.length)}>
+                    <FontAwesomeIcon icon={faPlus} size="2x" />
+                  </button>
+                  { presentation.slides.length > 1 &&
+                    <button title="Next slide"
+                    className="normal-button"
+                    onClick={nextSlide}
+                    style={{
+                      ...(slide.number >= presentation.slides.length - 1 && {opacity: "0.5"}),
+                    }}
+                    >
+                      <FontAwesomeIcon icon={faAngleRight} size="2x" />
+                    </button>
+                  }
+                </>
+                )})
               }
             </div>
           </div>
