@@ -3,12 +3,13 @@ import { useState } from "react";
 // import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
 // import type { SlideElement, SlideElementType } from "../helpers/helper";
-import { fileToBase64 } from '../helpers/helper';
+import { fileToBase64, urlToBase64 } from '../helpers/helper';
 
 export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }) {
   const [text, setText] = useState(element?.text ?? '');
   const [color, setColor] = useState(element?.color ?? '#000');
-  const [image, setImage] = useState(element?.image ?? null);
+  const [imageURL, setImageURL] = useState('');
+  const [image, setImage] = useState(null);
   const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
   const [height, setHeight] = useState(element?.height ?? 10);
   const [width, setWidth] = useState(element?.width ?? 10);
@@ -35,7 +36,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       setErrorMessage("Must specify color.");
       return;
     }
-    if (elementType === "IMAGE" && image == null) {
+    if (elementType === "IMAGE" && image == null && imageURL === "" && element == null) {
       setErrorMessage("Must provide image.");
       return;
     }
@@ -61,15 +62,25 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
     }
 
     let imageFile = undefined;
-    if (elementType === "IMAGE" && image) {
-      imageFile = await fileToBase64(image);
+    if (elementType === "IMAGE") {
+      console.log(`img: ${image}`);
+      if (image != null) {
+        imageFile = await fileToBase64(image);
+      } else {
+        if (element != null) {
+          imageFile = element.image;
+        }
+        if (imageURL !== "") {
+          imageFile = await urlToBase64(imageURL);
+        }
+      }
     }
 
     // const TheId = crypto.randomUUID();
     const NewElement = {
       id: element?.id ?? crypto.randomUUID(),
       elementType: elementType,
-      text: elementType === "TEXTBLOCK" ? text : undefined,
+      text: text !== "" ? text : undefined,
       color: elementType === "TEXTBLOCK" ? color: undefined,
       fontSize: elementType === "TEXTBLOCK" ? fontSize: undefined,
       image: imageFile,
@@ -125,30 +136,10 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
     }
 
     const onSuccess = (newData) => {
-      // setSlide();
       navigate(`/presentation/${presentationId}/${slideNumber}`);
       newData.store.presentations.forEach((pres) => {
         if (pres.id === presentationId) {
           setPresentation(pres);
-          // pres.slides.forEach(slide => {
-          //   if (slide.number === slideNumber) {
-          //     let aSlide = slide;
-          //     if (element == null) {
-          //       aSlide.elements.push(NewElement);
-          //     } else {
-          //       aSlide = {
-          //         ...aSlide,
-          //         elements: slide.elements.map(elem => {
-          //           return elem.id === element.id
-          //             ? NewElement
-          //             : elem
-          //           })
-          //       }
-          //     }
-          //     setSlide(aSlide);
-
-          //   }
-          // });
         }
       });
       onClose();
@@ -157,16 +148,34 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
     doStore(doMofiy, onSuccess);
   }
 
-  const handleImage = (files) => {
+  const handleImage = (files: File[]) => {
     if (files[0]) {
       setImage(files[0]);
     }
   }
+  const handleImageURL = (url: string) => {
+    setImageURL(url);
+  }
+
+  const getTitle = () => {
+    let title = element == null ? "Create " : "Edit ";
+    if (elementType === "TEXTBLOCK") {
+      title += "Text ";
+    } else if (elementType === "IMAGE") {
+      title += "Image ";
+    } else if (elementType === "VIDEO") {
+      title += "Video ";
+    } else if (elementType === "CODE") {
+      title += "Code ";
+    }
+    title += "Element"
+    return title;
+  };
 
   return (
     <div id="popup-container">
       <div id="create-element-form">
-        <h3>Create Text Area</h3>
+        <h3>{getTitle()}</h3>
         <p className="error-text">{errorMessage}</p>
         { elementType === "TEXTBLOCK" &&
         <>
@@ -182,6 +191,10 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
         <>
           <p>Image</p>
           <input type="file" title="Choose image" onChange={e => handleImage(e.target.files)}></input>
+          <p>Image URL</p>
+          <input type="text" placeholder="https://myfileurl.com" onChange={e => handleImageURL(e.target.value)}></input>
+          <p>Image Description</p>
+          <input type="text" placeholder="picture of a house" onChange={e => setText(e.target.value)}></input>
         </>
         }
         <p>Width</p>  

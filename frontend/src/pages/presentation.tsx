@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
-import { fileToBase64 } from '../helpers/helper';
+import { fileToBase64, urlToBase64 } from '../helpers/helper';
 import type { Presentation, Slide, SlideElement, SlideElementType } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -401,6 +401,7 @@ function Presentation() {
                               margin: "0px",
                               border: "1px solid rgba(0,0,0,0.2)",
                               textAlign: "left",
+                              overflowY: 'auto',
                             }}
                             >
                               {element.text}
@@ -414,6 +415,7 @@ function Presentation() {
                             key={element.id}
                             onDoubleClick={() => {setElementCreation(element.elementType); setEditElement(element)}}
                             src={element.image}
+                            alt={element.text || "My image"}
                             style={{
                               position: "absolute",
                               left: `${element.x}%`,
