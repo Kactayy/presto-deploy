@@ -15,7 +15,7 @@ import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
 import { faT } from '@fortawesome/free-solid-svg-icons';
 import { faImage } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "../context/store";
 import CreateElement from "../components/createElement";
 
@@ -45,6 +45,12 @@ import CreateElement from "../components/createElement";
 //   color: string,
 // };
 
+type Drag = {
+  id: string,
+  x: Number,
+  y: Number,
+}
+
 function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
   const [ slideNum, setSlideNum ] = useState(0);
@@ -55,8 +61,9 @@ function Presentation() {
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
-  const [selectedElement, setSelectedElement] = useState<SlideElement | null>(null);
-  const [dragging, setDragging] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  // const [selectedElement, setSelectedElement] = useState<SlideElement | null>(null);
+  const [dragging, setDragging] = useState<Drag | null>(null);
 
   const navigate = useNavigate();
 
@@ -104,7 +111,7 @@ function Presentation() {
         }
       }
     }
-  }, [slideNumber, presentation]);
+  }, [presentation]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -120,7 +127,7 @@ function Presentation() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [slideNum, presentation]);
+  }, []); //slideNum, presentation
   
 
   const startEditing = () => {
@@ -367,36 +374,56 @@ function Presentation() {
     const offsetX = e.clientX - rect.left;
     const offsetY = e.clientY - rect.top;
 
-    setSelectedElement(element);
+    // setSelectedElement(element);
     setDragging({
       id: element.id,
-      offsetX,
-      offsetY,
+      x: offsetX,
+      y: offsetY,
     });
   }
 
-  const dragElement = (element, e) => {
-    if (!dragging) return;
-    console.log(`doing drag`);
+  const dragElement = (e: React.MouseEvent) => {
+    if (!dragging || !canvasRef.current) return;
 
-    const canvas = e.currentTarget.getBoundingClientRect();
+    const canvas = canvasRef.current.getBoundingClientRect();
+
+    // const canvas = e.currentTarget.getBoundingClientRect();
 
     const x =
-      ((e.clientX - canvas.left - dragging.offsetX) / 600) * 100;
+      ((e.clientX - canvas.left - dragging.x) / 500) * 100;
 
     const y =
-      ((e.clientY - canvas.top - dragging.offsetY) / 600) * 100;
+      ((e.clientY - canvas.top - dragging.y) / 500) * 100;
 
     
     
-    updateElementPosition(element.id, x, y);
+    updateElementPosition(dragging.id, x, y);
+  }
+
+  const stopDragging = (e: React.MouseEvent) => {
+    setDragging(null);
+
+    const elemUpdate = (newData) => {
+      newData.store.presentations = newData.store.presentations.map(pres =>
+        pres.id === presentationId
+          ? presentation
+          : pres
+      );
+      
+      return newData;
+    }
+
+    doStore(elemUpdate);
   }
 
   
   return (
     <>
         <Header />
-        <div id="presentation-page">
+        <div
+          id="presentation-page"
+          onClick={stopDragging}
+        >
           <div id="presentation-header">
             <div>
               <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
@@ -465,20 +492,17 @@ function Presentation() {
                   </div> :
                   <div
                   id="slide-canvas"
-                  // onMouseMove={(e) => {
-                  //   if (draggingId) {
-                  //     // handle dragging
-                  //   }
+                  ref={canvasRef}
+                  onMouseMove={(e) => {
+                    if (dragging) {
+                      
+                    }
 
-                  //   if (resizing) {
-                  //     // handle resizing (later)
-                  //   }
-                  // }}
+                  }}
                   // onMouseUp={() => {
                   //   setDraggingId(null);
                   //   setResizing(null);
                   // }}
-                  onClick={(e) => setSelectedElement(null)}
                   >
                     {presentation && presentation.slides
                     .filter(sl => sl.number == slideNum && sl.elements)
@@ -498,8 +522,8 @@ function Presentation() {
                                 border: "1px solid rgba(0,0,0,0.2)",
                               }}
                               onMouseDown={(e) => startDrag(element, e)}
-                              onMouseUp={() => setDragging(null)}
-                              onMouseMove={(e) => dragElement(element, e)}
+                              // onMouseUp={() => setDragging(null)}
+                              onMouseMove={dragElement}
                               onDoubleClick={() => {
                                 setElementCreation(element.elementType);
                                 setEditElement(element);
@@ -585,6 +609,7 @@ function Presentation() {
                   { presentation.slides.length > 1 &&
                     <button
                     title="Previous slide"
+                    key={slide.number}
                     className="normal-button"
                     onClick={prevSlide}
                     style={{

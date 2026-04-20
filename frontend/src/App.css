@@ -310,6 +310,8 @@
   position: relative;
   width: 100%;
   height: 100%;
+  user-select: none;
+
 }
 
 #slide-container-left {
@@ -463,3 +465,9 @@
   margin: 0px 10px 0px 4px;
   padding: 6px 0px;
 }
+
+
+/* la elemente */
+/* .slide-canvas {
+  user-select: none;
+} */
