@@ -79,8 +79,8 @@ function Presentation() {
         storeGetResponse.data.store.presentations.forEach((pres) => {
           if (pres.id === presentationId) {
             setPresentation( pres );
-            if (pres.slides[slideNumber]) {
-              setSlideNum(slideNumber);
+            if (pres.slides[Number(slideNumber)]) {
+              setSlideNum(Number(slideNumber));
             }
           }
         });
@@ -96,10 +96,10 @@ function Presentation() {
 
   useEffect(() => {
     if (presentation) {
-      if (presentation.slides[slideNumber]) {
-        setSlideNum(slideNumber);
+      if (presentation.slides[slideNum]) {
+        setSlideNum(slideNum);
       } else {
-        if (slideNumber !== 0) {
+        if (slideNum !== 0) {
           navigate(`/presentation/${presentationId}/${0}`);
         }
       }
@@ -315,29 +315,47 @@ function Presentation() {
   }
   
   const updateElementPosition = (id: string, x: number, y: number) => {
-    doStore(data => ({
-      ...data,
-      presentations: data.presentations.map(p =>
-        p.id === presentationId
+    // doStore(data => ({
+    //   ...data,
+    //   presentations: data.presentations.map(p =>
+    //     p.id === presentationId
+    //       ? {
+    //           ...p,
+    //           slides: p.slides.map(s =>
+    //             s.number === slideNumber
+    //               ? {
+    //                   ...s,
+    //                   elements: s.elements.map(el =>
+    //                     el.id === id
+    //                       ? { ...el, x, y }
+    //                       : el
+    //                   )
+    //                 }
+    //               : s
+    //           )
+    //         }
+    //       : p
+    //   )
+    // }));
+    // setPresentation()
+
+    const updatedPresentation =
+    {
+      ...presentation,
+      slides: presentation.slides.map(s =>
+          Number(s.number) === slideNum
           ? {
-              ...p,
-              slides: p.slides.map(s =>
-                s.number === slideNumber
-                  ? {
-                      ...s,
-                      elements: s.elements.map(el =>
-                        el.id === id
-                          ? { ...el, x, y }
-                          : el
-                      )
-                    }
-                  : s
+              ...s,
+              elements: s.elements.map(el =>
+                el.id === id
+                  ? { ...el, x, y }
+                  : el
               )
             }
-          : p
+          : s
       )
-    }));
-    setPresentation()
+    };
+    setPresentation(updatedPresentation);
   };
 
   const startDrag = (element, e) => {
@@ -384,37 +402,37 @@ function Presentation() {
               <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
                 <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
               </button>
-              { presentation !== null ?
-              <div>
-                  { editPresentation ?
-                    <div id="presentation-details">
-                      <div id="presentation-name">
-                        <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} ></input>
-                        <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
-                          <FontAwesomeIcon icon={faCircleCheck} size="2x" />
-                        </button>
+              { presentation ?
+                <div>
+                    { editPresentation ?
+                      <div id="presentation-details">
+                        <div id="presentation-name">
+                          <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} ></input>
+                          <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
+                            <FontAwesomeIcon icon={faCircleCheck} size="2x" />
+                          </button>
+                        </div>
+                        <input type="text" value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} ></input>
+                        <div id="thumbnail-edit">
+                          <p>Change thumbnail: </p>
+                          <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
+                        </div>
                       </div>
-                      <input type="text" value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} ></input>
-                      <div id="thumbnail-edit">
-                        <p>Change thumbnail: </p>
-                        <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
-                      </div>
-                    </div>
-                    :
-                    <>
-                      <div id="presentation-name">
-                        <h1>{presentation.name}</h1>
-                        <button title="Edit presentation info" className="normal-button" onClick={startEditing}>
-                          <FontAwesomeIcon icon={faPenToSquare} size="2x" />
-                        </button>
-                      </div>
-                      <p>{presentation.description}</p>
-                    </>
-                  }
-                  
-              </div>
+                      :
+                      <>
+                        <div id="presentation-name">
+                          <h1>{presentation.name}</h1>
+                          <button title="Edit presentation info" className="normal-button" onClick={startEditing}>
+                            <FontAwesomeIcon icon={faPenToSquare} size="2x" />
+                          </button>
+                        </div>
+                        <p>{presentation.description}</p>
+                      </>
+                    }
+                    
+                </div>
                 :
-              <h1 className="error-text">No presentation found!</h1>
+                <h1 className="error-text">No presentation found!</h1>
               }
             </div>
             <div>
@@ -620,7 +638,7 @@ function Presentation() {
           { elementCreation !== null &&
             <CreateElement
             presentationId={presentationId}
-            slideNumber={slideNumber}
+            slideNumber={slideNum}
             onClose={closeCreateElement}
             setPresentation={setPresentation}
             element={editElement}
