@@ -6,7 +6,7 @@
 //   yOffset: Number,
 // }
 
-function SlideElement({ element, children, editElement, startDrag, selectedElement, isSelected }) {
+function SlideElement({ element, children, editElement, startDrag, selectedElement, isSelected, startResize }) {
   
 
   return (
@@ -40,7 +40,13 @@ function SlideElement({ element, children, editElement, startDrag, selectedEleme
         ...(corner === "br" && { bottom: -4, right: -4 }),
         cursor: "nwse-resize",
         }}
-        onMouseDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => {
+          e.stopPropagation();
+
+          console.log('ondown in corner');
+
+          startResize(element, corner, e);
+        }}
       />
       ))}
       { children }

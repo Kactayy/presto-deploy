@@ -20,37 +20,23 @@ import { useStore } from "../context/store";
 import CreateElement from "../components/createElement";
 import SlideElement from "../components/slideElement";
 
-// type Presentation = {
-//   id: string,
-//   name: string;
-//   description: string;
-//   thumbnail: string,
-//   slides: Slide[];
-// };
-
-// type Slide = {
-//   number: number,
-//   elements: SlideElement[],
-// };
-
-// type SlideElement = {
-//   id: string,
-//   text: string | undefined,
-//   image: string | undefined,
-//   width: number,
-//   height: number,
-//   x: number,
-//   y: number,
-//   layer: number,
-//   fontSize: number | undefined,
-//   color: string,
-// };
 
 type Drag = {
   id: string,
-  x: Number,
-  y: Number,
+  x: number,
+  y: number,
 }
+
+type ResizeState = {
+  id: string;
+  corner: "tl" | "tr" | "bl" | "br";
+  startMouseX: number;
+  startMouseY: number;
+  startX: number;
+  startY: number;
+  startWidth: number;
+  startHeight: number;
+};
 
 function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
@@ -65,6 +51,7 @@ function Presentation() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [selectedElement, setSelectedElement] = useState('');
   const [dragging, setDragging] = useState<Drag | null>(null);
+  const [resizing, setResizing] = useState<ResizeState | null>(null);
 
   const navigate = useNavigate();
 
@@ -322,7 +309,7 @@ function Presentation() {
     }
   }
   
-  const updateElementPosition = (id: string, x: number, y: number) => {
+  const updateElementPosition = (id: string, x: number, y: number, width: number, height: number) => {
     const updatedPresentation =
     {
       ...presentation,
@@ -332,7 +319,7 @@ function Presentation() {
               ...s,
               elements: s.elements.map(el =>
                 el.id === id
-                  ? { ...el, x, y }
+                  ? { ...el, x, y, width, height }
                   : el
               )
             }
@@ -363,46 +350,122 @@ function Presentation() {
     });
   }
 
+  const mouseMoved = (e: React.MouseEvent) => {
+    if (dragging) dragElement(e);
+    if (resizing) resizeElement(e);
+  };
+
   const dragElement = useCallback((e: React.MouseEvent) => {
-    if (!dragging || !canvasRef.current) return;
+    if (!canvasRef.current) return;
     e.stopPropagation();
 
     const canvas = canvasRef.current.getBoundingClientRect();
 
-    // const canvas = e.currentTarget.getBoundingClientRect();
-
-    let x =
+    let newX =
       ((e.clientX - canvas.left - dragging.x) / 500) * 100;
 
-    let y =
+    let newY =
       ((e.clientY - canvas.top - dragging.y) / 500) * 100;
 
     const elem = presentation.slides[slideNum].elements.find(el => el.id === dragging.id);
 
     if (!elem) return;
 
-    if (x + elem.width > 100) {
-      x = 100 - elem.width;
+    if (newX + elem.width > 100) {
+      newX = 100 - elem.width;
     }
-    if (x < 0) {
-      x = 0;
+    if (newX < 0) {
+      newX = 0;
     }
-    if (y + elem.height > 100) {
-      y = 100 - elem.height;
+    if (newY + elem.height > 100) {
+      newY = 100 - elem.height;
     }
-    if (y < 0) {
-      y = 0;
+    if (newY < 0) {
+      newY = 0;
     }
-    
-    updateElementPosition(dragging.id, x, y);
+
+    updateElementPosition(dragging.id, newX, newY, elem.width, elem.height);
   }, [dragging]);
+
+  const resizeElement = useCallback((e: React.MouseEvent) => {
+    if (!canvasRef.current) return;
+    e.stopPropagation();
+
+    console.log(`we resziing`);
+
+    const canvas = canvasRef.current.getBoundingClientRect();
+
+    const dx =
+      ((e.clientX - resizing.startMouseX) / canvas.width) * 100;
+
+    const dy =
+      ((e.clientY - resizing.startMouseY) / canvas.height) * 100;
+
+    let { startX, startY, startWidth, startHeight, corner } = resizing;
+
+    let newX = startX;
+    let newY = startY;
+    let newWidth = startWidth;
+    let newHeight = startHeight;
+
+    switch (corner) {
+      case "br":
+        newWidth = startWidth + dx;
+        newHeight = startHeight + dy;
+        break;
+
+      case "tr":
+        newWidth = startWidth + dx;
+        newHeight = startHeight - dy;
+        newY = startY + dy;
+        break;
+
+      case "bl":
+        newWidth = startWidth - dx;
+        newHeight = startHeight + dy;
+        newX = startX + dx;
+        break;
+
+      case "tl":
+        newWidth = startWidth - dx;
+        newHeight = startHeight - dy;
+        newX = startX + dx;
+        newY = startY + dy;
+        break;
+    }
+
+    const minSize = 5;
+
+    if (newWidth < minSize) newWidth = minSize;
+    if (newHeight < minSize) newHeight = minSize;
+
+    updateElementPosition(resizing.id, newX, newY, newWidth, newHeight);
+  }, [resizing]);
 
   const stopDragging = (e: React.MouseEvent) => {
     setDragging(null);
     setSelectedElement('');
+    setResizing(null);
 
     savePresentation();
   }
+
+  const startResize = (element: Element, corner, e: React.MouseEvent) => {
+    if (!canvasRef || !canvasRef.current) return;
+
+    console.log(`rezing starting`);
+
+    setResizing({
+      id: element.id,
+      corner,
+      startMouseX: e.clientX,
+      startMouseY: e.clientY,
+      startX: element.x,
+      startY: element.y,
+      startWidth: element.width,
+      startHeight: element.height,
+    });
+  };
 
   const savePresentation = () => {
     const elemUpdate = (newData) => {
@@ -425,7 +488,7 @@ function Presentation() {
         <div
           id="presentation-page"
           onClick={stopDragging}
-          onMouseMove={dragElement}
+          onMouseMove={mouseMoved}
           onMouseUp={stopDragging}
         >
           <div id="presentation-header">
@@ -520,6 +583,7 @@ function Presentation() {
                             startDrag={startDrag}
                             selectedElement={() => setSelectedElement(element.id)}
                             isSelected={() => selectedElement === (element.id)}
+                            startResize={startResize}
                             editElement={() => {
                               setElementCreation(element.elementType);
                               setEditElement(element);
@@ -549,6 +613,7 @@ function Presentation() {
                             startDrag={startDrag}
                             selectedElement={() => setSelectedElement(element.id)}
                             isSelected={() => selectedElement === (element.id)}
+                            startResize={startResize}
                             editElement={() => {
                               setElementCreation(element.elementType);
                               setEditElement(element);
