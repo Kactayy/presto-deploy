@@ -1,8 +1,14 @@
+import { useCallback, useState } from "react";
 
 
-function SlideElement({ element, children }) {
+
+// type Drag = {
+//   xOffset: Number,
+//   yOffset: Number,
+// }
+
+function SlideElement({ element, children, editElement, startDrag }) {
   
-  console.log(`rerun`);
 
   return (
     <div
@@ -16,6 +22,9 @@ function SlideElement({ element, children }) {
         zIndex: element.layer,
         border: "1px solid rgba(0,0,0,0.2)",
       }}
+      onMouseDown={(e) => startDrag(element, e)}
+      // onMouseUp={() => setDragging(null)}
+      onDoubleClick={editElement}
     >
       {["tl", "tr", "bl", "br"].map(corner => (
       <div

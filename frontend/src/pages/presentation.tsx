@@ -323,30 +323,6 @@ function Presentation() {
   }
   
   const updateElementPosition = (id: string, x: number, y: number) => {
-    // doStore(data => ({
-    //   ...data,
-    //   presentations: data.presentations.map(p =>
-    //     p.id === presentationId
-    //       ? {
-    //           ...p,
-    //           slides: p.slides.map(s =>
-    //             s.number === slideNumber
-    //               ? {
-    //                   ...s,
-    //                   elements: s.elements.map(el =>
-    //                     el.id === id
-    //                       ? { ...el, x, y }
-    //                       : el
-    //                   )
-    //                 }
-    //               : s
-    //           )
-    //         }
-    //       : p
-    //   )
-    // }));
-    // setPresentation()
-
     const updatedPresentation =
     {
       ...presentation,
@@ -366,7 +342,7 @@ function Presentation() {
     setPresentation(updatedPresentation);
   };
 
-  const startDrag = (element, e) => {
+  const startDrag = (element: Element, e: React.MouseEvent) => {
     console.log(`startin dragfd`);
     e.stopPropagation();
 
@@ -402,6 +378,10 @@ function Presentation() {
   const stopDragging = (e: React.MouseEvent) => {
     setDragging(null);
 
+    savePresentation();
+  }
+
+  const savePresentation = () => {
     const elemUpdate = (newData) => {
       newData.store.presentations = newData.store.presentations.map(pres =>
         pres.id === presentationId
@@ -422,6 +402,8 @@ function Presentation() {
         <div
           id="presentation-page"
           onClick={stopDragging}
+          onMouseMove={dragElement}
+          onMouseUp={stopDragging}
         >
           <div id="presentation-header">
             <div>
@@ -512,10 +494,11 @@ function Presentation() {
                           return (
                             <SlideElement
                             element={element}
-                            onMouseDown={(e) => startDrag(element, e)}
-                            // onMouseUp={() => setDragging(null)}
-                            onMouseMove={dragElement}
-                            onDoubleClick={() => {
+                            startDrag={startDrag}
+                            // onMouseDown={(e) => startDrag(element, e)}
+                            // // onMouseUp={() => setDragging(null)}
+                            // onMouseMove={dragElement}
+                            editElement={() => {
                               setElementCreation(element.elementType);
                               setEditElement(element);
                             }}
@@ -539,24 +522,36 @@ function Presentation() {
 
                         if (element.elementType === "IMAGE" && element.image) {
                           return (
-                            <img
-                              key={element.id}
-                              src={element.image}
-                              alt={element.text || "My image"}
-                              onDoubleClick={() => {
-                                setElementCreation(element.elementType);
-                                setEditElement(element);
-                              }}
-                              style={{
-                                position: "absolute",
-                                left: `${element.x}%`,
-                                top: `${element.y}%`,
-                                width: `${element.width}%`,
-                                height: `${element.height}%`,
-                                zIndex: element.layer,
-                                border: "1px solid rgba(0,0,0,0.2)",
-                              }}
-                            />
+                            <SlideElement
+                            element={element}
+                            startDrag={startDrag}
+                            // onMouseDown={(e) => startDrag(element, e)}
+                            // // onMouseUp={() => setDragging(null)}
+                            // onMouseMove={dragElement}
+                            editElement={() => {
+                              setElementCreation(element.elementType);
+                              setEditElement(element);
+                            }}
+                            >
+                              <img
+                                key={element.id}
+                                src={element.image}
+                                alt={element.text || "My image"}
+                                onDoubleClick={() => {
+                                  setElementCreation(element.elementType);
+                                  setEditElement(element);
+                                }}
+                                style={{
+                                  position: "absolute",
+                                  left: `${element.x}%`,
+                                  top: `${element.y}%`,
+                                  width: `${element.width}%`,
+                                  height: `${element.height}%`,
+                                  zIndex: element.layer,
+                                  border: "1px solid rgba(0,0,0,0.2)",
+                                }}
+                              />
+                            </SlideElement>
                           );
                         }
 
@@ -582,8 +577,8 @@ function Presentation() {
                 <>
                   { presentation.slides.length > 1 &&
                     <button
-                    title="Previous slide"
                     key={slide.number}
+                    title="Previous slide"
                     className="normal-button"
                     onClick={prevSlide}
                     style={{
