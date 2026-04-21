@@ -22,6 +22,8 @@ export const urlToBase64 = async (url: string): Promise<string> => {
   });
 };
 
+export const clamp = (val: number, min: number, max: number) => Math.min(Math.max(val, min), max);
+
 export type Presentation = {
   id: string,
   name: string;

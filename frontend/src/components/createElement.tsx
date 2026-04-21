@@ -11,6 +11,10 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
   const [imageURL, setImageURL] = useState('');
   const [image, setImage] = useState(null);
   const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
+  const [height, setHeight] = useState(element?.height ?? 10);
+  const [width, setWidth] = useState(element?.width ?? 10);
+  const [xPosition, setXPosition] = useState(element?.x ?? 0);
+  const [yPosition, setYPosition] = useState(element?.y ?? 0);
   const [layer, setLayer] = useState(element?.layer ?? 0);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -36,7 +40,23 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       setErrorMessage("Must provide image.");
       return;
     }
-    if (layer > 999 || layer < 0) {
+    if (height > 100 || height < 1) {
+      setErrorMessage("Height must be between 1-100.");
+      return;
+    }
+    if (width > 100 || width < 1) {
+      setErrorMessage("Width must be between 1-100.");
+      return;
+    }
+    if (xPosition > 100 || xPosition < 0) {
+      setErrorMessage("Position X must be between 0-100.");
+      return;
+    }
+    if (yPosition > 100 || yPosition < 0) {
+      setErrorMessage("Position y must be between 0-100.");
+      return;
+    }
+    if (layer > 999 || yPosition < 0) {
       setErrorMessage("Layer should be between 0-999.");
       return;
     }
@@ -175,6 +195,20 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
           <input type="text" placeholder="https://myfileurl.com" onChange={e => handleImageURL(e.target.value)}></input>
           <p>Image Description</p>
           <input type="text" placeholder="picture of a house" onChange={e => setText(e.target.value)}></input>
+        </>
+        }
+        { !element &&
+        <>
+          <p>Width</p>  
+          <input type="text" value={width} placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
+          <p>Height</p>
+          <input type="text" value={height} placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>
+          <div id="element-position-flex">
+            <p>X:</p>
+            <input type="text" value={xPosition} placeholder="1-100" onChange={e => setXPosition(Number(e.target.value))}></input>
+            <p>Y:</p>
+            <input type="text" value={yPosition} placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
+          </div>
         </>
         }
         <p>Layer</p>

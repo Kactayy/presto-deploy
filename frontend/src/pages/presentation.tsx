@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
-import { fileToBase64, urlToBase64 } from '../helpers/helper';
+import { fileToBase64, clamp } from '../helpers/helper';
 import type { Presentation, Slide, Element, ElementType } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -391,8 +391,6 @@ function Presentation() {
     if (!canvasRef.current) return;
     e.stopPropagation();
 
-    console.log(`we resziing`);
-
     const canvas = canvasRef.current.getBoundingClientRect();
 
     const dx =
@@ -400,6 +398,8 @@ function Presentation() {
 
     const dy =
       ((e.clientY - resizing.startMouseY) / canvas.height) * 100;
+
+    console.log(`dx is ${dx} and dy is ${dy}. ClientX ${e.clientX} and clientY ${e.clientY}`);
 
     let { startX, startY, startWidth, startHeight, corner } = resizing;
 
@@ -412,18 +412,70 @@ function Presentation() {
       case "br":
         newWidth = startWidth + dx;
         newHeight = startHeight + dy;
+        if (newX + newWidth > 100) {
+          newWidth = 100 - newX;
+        }
+        if (newWidth < 1) {
+          newWidth = 1;
+        }
+        if (newY + newHeight > 100) {
+          newHeight = 100 - newY;
+        }
+        if (newHeight < 1) {
+          newHeight = 1;
+        }
         break;
 
       case "tr":
         newWidth = startWidth + dx;
         newHeight = startHeight - dy;
         newY = startY + dy;
+        if (newX + newWidth > 100) {
+          newWidth = 100 - newX;
+        }
+        if (newWidth < 1) {
+          newWidth = 1;
+        }
+        if (newY < 0) {
+          newHeight = newHeight + newY;
+          newY = 0;
+        }
+        
+        if (newHeight < 1) {
+          newY = newY + newHeight;
+          if (newY < 0) {
+            newY = 0;
+          }
+          newHeight = 1;
+        }
         break;
 
       case "bl":
         newWidth = startWidth - dx;
         newHeight = startHeight + dy;
         newX = startX + dx;
+        
+        if (newY + newHeight > 100) {
+          newHeight = 100 - newY;
+        }
+        if (newHeight < 1) {
+          newHeight = 1;
+        }
+        if (newX < 0) {
+          newWidth = newWidth + newX;
+          newX = 0;
+        }
+        if (newY < 0) {
+          newHeight = newHeight + newY;
+          newY = 0;
+        }
+        if (newWidth < 1) {
+          newX = newX - ( 1 - newWidth );
+          if (newX > 100) {
+            newX = 100;
+          }
+          newWidth = 1;
+        }
         break;
 
       case "tl":
@@ -431,8 +483,35 @@ function Presentation() {
         newHeight = startHeight - dy;
         newX = startX + dx;
         newY = startY + dy;
+        
+        
+        if (newX < 0) {
+          newWidth = newWidth + newX;
+          newX = 0;
+        }
+        if (newY < 0) {
+          newHeight = newHeight + newY;
+          newY = 0;
+        }
+
+        if (newHeight < 1) {
+          newY = newY + newHeight;
+          if (newY + 1 > 100) {
+            newY = 99;
+          }
+          newHeight = 1;
+        }
+        if (newWidth < 1) {
+          newX = newX - ( 1 - newWidth );
+          if (newX + 1 > 100) {
+            newX = 99;
+          }
+          newWidth = 1;
+        }
         break;
     }
+
+
 
     const minSize = 5;
 
