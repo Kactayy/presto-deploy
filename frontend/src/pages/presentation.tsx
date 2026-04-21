@@ -12,6 +12,7 @@ import { faCircleCheck } from '@fortawesome/free-regular-svg-icons';
 import { faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
+import { faPalette } from '@fortawesome/free-solid-svg-icons';
 import { faT } from '@fortawesome/free-solid-svg-icons';
 import { faImage } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
@@ -19,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../context/store";
 import CreateElement from "../components/createElement";
 import SlideElement from "../components/slideElement";
+import EditSlideStyle from "../components/editSlideStyle";
 
 
 type Drag = {
@@ -42,6 +44,7 @@ function Presentation() {
   const [ presentation, setPresentation ] = useState<Presentation>(null);
   const [ slideNum, setSlideNum ] = useState(0);
   const [ editPresentation, setEditPresentation ] = useState(false);
+  const [ editStyles, setEditStyles ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
   const [ elementCreation, setElementCreation ] = useState<ElementType | null>(null);
   const [ editElement, setEditElement ] = useState<Element | null>(null);
@@ -289,13 +292,6 @@ function Presentation() {
     setEditElement(null);
   }
 
-  const openCreateText = () => {
-    // add
-  }
-
-  const addText = () => {
-
-  }
 
   const nextSlide = () => {
     if (slideNum < presentation.slides.length - 1 ) {
@@ -560,6 +556,15 @@ function Presentation() {
     doStore(elemUpdate);
   }
 
+  const openSlideStyles = () => {
+    setEditStyles(true);
+  }
+
+  const closeSlideStyling = () => {
+    setEditStyles(false);
+  }
+
+  const slide = presentation.slides.find(sl => sl.number === slideNum);
   
   return (
     <>
@@ -639,20 +644,11 @@ function Presentation() {
                   <div
                   id="slide-canvas"
                   ref={canvasRef}
-                  onMouseMove={(e) => {
-                    if (dragging) {
-                      
-                    }
-
-                  }}
-                  // onMouseUp={() => {
-                  //   setDraggingId(null);
-                  //   setResizing(null);
-                  // }}
+                  {...(slide?.color && {
+                    style: { backgroundColor: slide.color }
+                  })}
                   >
-                    {presentation && presentation.slides
-                    .filter(sl => sl.number == slideNum && sl.elements)
-                    .map(slide =>
+                    { presentation && slide && slide.elements &&
                       slide.elements.map(element => {
                         
                         if (element.elementType === "TEXTBLOCK") {
@@ -719,15 +715,20 @@ function Presentation() {
 
                         return null;
                       })
-                    )}
+                    }
                   </div>
                 }
               </div>
               <div id="slide-container-right">
                 { presentation &&
+                <>
                   <button title="Delete slide" className="normal-button" onClick={handleDeleteSlide}>
                     <FontAwesomeIcon icon={faTrashCan} size="2x" />
                   </button>
+                  <button title="Slide style settings" className="normal-button" onClick={openSlideStyles}>
+                    <FontAwesomeIcon icon={faPalette} size="2x" />
+                  </button>
+                </>
                 }
               </div>
             </div>
@@ -799,6 +800,14 @@ function Presentation() {
             setPresentation={setPresentation}
             element={editElement}
             elementType={elementCreation}/>
+          }
+          { editStyles &&
+            <EditSlideStyle
+            presentationId={presentationId}
+            onClose={closeSlideStyling}
+            setPresentation={setPresentation}
+            slide={presentation.slides.find(sl => sl.number === slideNum)}
+            />
           }
         </div>
     </>

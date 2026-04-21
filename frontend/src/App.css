@@ -422,37 +422,14 @@
 }
 
 #delete-presentation-form {
-  background: #fff;
-  color: #333;
-  padding: 20px 20px;
-  border-radius: 8px;
-  min-width: 300px;
-  position: relative;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
 
 /* create element form */
 #create-element-form {
-  background: #fff;
-  color: #333;
-  padding: 20px 20px;
-  border-radius: 8px;
-  min-width: 300px;
-  position: relative;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
-#create-element-form > p {
-  text-align: left;
-  margin: 16px 4px;
-}
+
 
 #element-position-flex {
   display: flex;
@@ -471,3 +448,21 @@
 /* .slide-canvas {
   user-select: none;
 } */
+
+.default-form {
+  background: #fff;
+  color: #333;
+  padding: 20px 20px;
+  border-radius: 8px;
+  min-width: 300px;
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.default-form > p {
+  text-align: left;
+  margin: 16px 4px;
+}

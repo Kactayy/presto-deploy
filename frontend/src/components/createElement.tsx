@@ -176,7 +176,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
 
   return (
     <div id="popup-container">
-      <div id="create-element-form">
+      <div id="create-element-form" className="default-form">
         <h3>{getTitle()}</h3>
         <p className="error-text">{errorMessage}</p>
         { elementType === "TEXTBLOCK" &&
