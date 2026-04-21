@@ -673,7 +673,8 @@ function Presentation() {
                                   width: "100%",
                                   height: "100%",
                                   color: element.color || "#000",
-                                  fontSize: element.fontSize || "1.0em",
+                                  fontSize: `${element.fontSize}px` || "1.0em",
+                                  ...(element.fontFamily && {fontFamily: element.fontFamily}),
                                   textAlign: "left",
                                   overflowY: "auto",
                                 }}

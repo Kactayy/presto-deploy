@@ -8,6 +8,7 @@ import { fileToBase64, urlToBase64 } from '../helpers/helper';
 export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }) {
   const [text, setText] = useState(element?.text ?? '');
   const [color, setColor] = useState(element?.color ?? '#000');
+  const [fontFamily, setFontFamily] = useState(element?.fontFamily ?? '');
   const [imageURL, setImageURL] = useState('');
   const [image, setImage] = useState(null);
   const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
@@ -83,6 +84,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       text: text !== "" ? text : undefined,
       color: elementType === "TEXTBLOCK" ? color: undefined,
       fontSize: elementType === "TEXTBLOCK" ? fontSize: undefined,
+      fontFamily: elementType === "TEXTBLOCK" ? fontFamily: undefined,
       image: imageFile,
       width: width,
       height: height,
@@ -185,6 +187,15 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
           <input type="text" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
           <p>Color (HEX)</p>
           <input type="text" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
+          <p>Font Family</p>
+          <select value={fontFamily} onChange={e => setFontFamily(e.target.value)}>
+            <option value="arial">Arial</option>
+            <option value="serif">Serif</option>
+            <option value="sans-serif">Sans Serif</option>
+            <option value="georgia">Georgia</option>
+            <option value="inter">Inter</option>
+            <option value="roboto">Roboto</option>
+          </select>
         </>
         }
         { elementType === "IMAGE" &&

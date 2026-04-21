@@ -48,6 +48,7 @@ export type Element = {
   y: number,
   layer: number,
   fontSize: number | undefined,
+  fontFamily: string | undefined,
   color: string,
 };
 
