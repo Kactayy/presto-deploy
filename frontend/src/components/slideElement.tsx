@@ -1,4 +1,3 @@
-import { useCallback, useState } from "react";
 
 
 
@@ -7,7 +6,7 @@ import { useCallback, useState } from "react";
 //   yOffset: Number,
 // }
 
-function SlideElement({ element, children, editElement, startDrag }) {
+function SlideElement({ element, children, editElement, startDrag, selectedElement, isSelected }) {
   
 
   return (
@@ -22,11 +21,12 @@ function SlideElement({ element, children, editElement, startDrag }) {
         zIndex: element.layer,
         border: "1px solid rgba(0,0,0,0.2)",
       }}
-      onMouseDown={(e) => startDrag(element, e)}
+      onMouseDown={(e) => { startDrag(element, e); }}
       // onMouseUp={() => setDragging(null)}
+      onClick={(e) => { e.stopPropagation(); selectedElement(); }}
       onDoubleClick={editElement}
     >
-      {["tl", "tr", "bl", "br"].map(corner => (
+      {isSelected() && ["tl", "tr", "bl", "br"].map(corner => (
       <div
         key={corner}
         style={{

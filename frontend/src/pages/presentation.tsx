@@ -63,7 +63,7 @@ function Presentation() {
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
-  // const [selectedElement, setSelectedElement] = useState<Element | null>(null);
+  const [selectedElement, setSelectedElement] = useState('');
   const [dragging, setDragging] = useState<Drag | null>(null);
 
   const navigate = useNavigate();
@@ -343,8 +343,12 @@ function Presentation() {
   };
 
   const startDrag = (element: Element, e: React.MouseEvent) => {
-    console.log(`startin dragfd`);
+    // console.log(`startin dragfd`);
     e.stopPropagation();
+
+    if (selectedElement !== element.id) {
+      return;
+    }
 
     const rect = e.currentTarget.getBoundingClientRect();
 
@@ -361,22 +365,41 @@ function Presentation() {
 
   const dragElement = useCallback((e: React.MouseEvent) => {
     if (!dragging || !canvasRef.current) return;
+    e.stopPropagation();
 
     const canvas = canvasRef.current.getBoundingClientRect();
 
     // const canvas = e.currentTarget.getBoundingClientRect();
 
-    const x =
+    let x =
       ((e.clientX - canvas.left - dragging.x) / 500) * 100;
 
-    const y =
+    let y =
       ((e.clientY - canvas.top - dragging.y) / 500) * 100;
+
+    const elem = presentation.slides[slideNum].elements.find(el => el.id === dragging.id);
+
+    if (!elem) return;
+
+    if (x + elem.width > 100) {
+      x = 100 - elem.width;
+    }
+    if (x < 0) {
+      x = 0;
+    }
+    if (y + elem.height > 100) {
+      y = 100 - elem.height;
+    }
+    if (y < 0) {
+      y = 0;
+    }
     
     updateElementPosition(dragging.id, x, y);
   }, [dragging]);
 
   const stopDragging = (e: React.MouseEvent) => {
     setDragging(null);
+    setSelectedElement('');
 
     savePresentation();
   }
@@ -495,9 +518,8 @@ function Presentation() {
                             <SlideElement
                             element={element}
                             startDrag={startDrag}
-                            // onMouseDown={(e) => startDrag(element, e)}
-                            // // onMouseUp={() => setDragging(null)}
-                            // onMouseMove={dragElement}
+                            selectedElement={() => setSelectedElement(element.id)}
+                            isSelected={() => selectedElement === (element.id)}
                             editElement={() => {
                               setElementCreation(element.elementType);
                               setEditElement(element);
@@ -525,9 +547,8 @@ function Presentation() {
                             <SlideElement
                             element={element}
                             startDrag={startDrag}
-                            // onMouseDown={(e) => startDrag(element, e)}
-                            // // onMouseUp={() => setDragging(null)}
-                            // onMouseMove={dragElement}
+                            selectedElement={() => setSelectedElement(element.id)}
+                            isSelected={() => selectedElement === (element.id)}
                             editElement={() => {
                               setElementCreation(element.elementType);
                               setEditElement(element);
@@ -537,18 +558,14 @@ function Presentation() {
                                 key={element.id}
                                 src={element.image}
                                 alt={element.text || "My image"}
+                                draggable={false}
                                 onDoubleClick={() => {
                                   setElementCreation(element.elementType);
                                   setEditElement(element);
                                 }}
                                 style={{
-                                  position: "absolute",
-                                  left: `${element.x}%`,
-                                  top: `${element.y}%`,
-                                  width: `${element.width}%`,
-                                  height: `${element.height}%`,
-                                  zIndex: element.layer,
-                                  border: "1px solid rgba(0,0,0,0.2)",
+                                  width: "100%",
+                                  height: "100%",
                                 }}
                               />
                             </SlideElement>
