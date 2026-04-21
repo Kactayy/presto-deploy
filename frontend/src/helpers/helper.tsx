@@ -32,12 +32,12 @@ export type Presentation = {
 
 export type Slide = {
   number: number,
-  elements: SlideElement[],
+  elements: Element[],
 };
 
-export type SlideElement = {
+export type Element = {
   id: string,
-  elementType: SlideElementType,
+  elementType: ElementType,
   text: string | undefined,
   image: string | undefined,
   width: number,
@@ -56,4 +56,4 @@ export type SlideElement = {
 //   CODE: 3,
 // };
  
-export type SlideElementType = "TEXTBLOCK" | "IMAGE" | "VIDEO" | "CODE";
+export type ElementType = "TEXTBLOCK" | "IMAGE" | "VIDEO" | "CODE";

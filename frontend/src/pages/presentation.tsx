@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
 import { fileToBase64, urlToBase64 } from '../helpers/helper';
-import type { Presentation, Slide, SlideElement, SlideElementType } from '../helpers/helper';
+import type { Presentation, Slide, Element, ElementType } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -15,9 +15,10 @@ import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
 import { faT } from '@fortawesome/free-solid-svg-icons';
 import { faImage } from '@fortawesome/free-solid-svg-icons';
 import axios from "axios";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../context/store";
 import CreateElement from "../components/createElement";
+import SlideElement from "../components/slideElement";
 
 // type Presentation = {
 //   id: string,
@@ -56,13 +57,13 @@ function Presentation() {
   const [ slideNum, setSlideNum ] = useState(0);
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ confirmDelete, setConfirmDelete ] = useState(false);
-  const [ elementCreation, setElementCreation ] = useState<SlideElementType | null>(null);
-  const [ editElement, setEditElement ] = useState<SlideElement | null>(null);
+  const [ elementCreation, setElementCreation ] = useState<ElementType | null>(null);
+  const [ editElement, setEditElement ] = useState<Element | null>(null);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
   const [file, setFile] = useState<string>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
-  // const [selectedElement, setSelectedElement] = useState<SlideElement | null>(null);
+  // const [selectedElement, setSelectedElement] = useState<Element | null>(null);
   const [dragging, setDragging] = useState<Drag | null>(null);
 
   const navigate = useNavigate();
@@ -382,7 +383,7 @@ function Presentation() {
     });
   }
 
-  const dragElement = (e: React.MouseEvent) => {
+  const dragElement = useCallback((e: React.MouseEvent) => {
     if (!dragging || !canvasRef.current) return;
 
     const canvas = canvasRef.current.getBoundingClientRect();
@@ -394,11 +395,9 @@ function Presentation() {
 
     const y =
       ((e.clientY - canvas.top - dragging.y) / 500) * 100;
-
-    
     
     updateElementPosition(dragging.id, x, y);
-  }
+  }, [dragging]);
 
   const stopDragging = (e: React.MouseEvent) => {
     setDragging(null);
@@ -473,10 +472,10 @@ function Presentation() {
               <div id="slide-container-left">
                 { presentation !== null &&
                   <>
-                  <button title="Add text" className="normal-button" onClick={() => {const newElem: SlideElementType = "TEXTBLOCK"; setElementCreation(newElem)}}>
+                  <button title="Add text" className="normal-button" onClick={() => {const newElem: ElementType = "TEXTBLOCK"; setElementCreation(newElem)}}>
                     <FontAwesomeIcon icon={faT} size="2x" />
                   </button>
-                  <button title="Add image" className="normal-button" onClick={() => {const newElem: SlideElementType = "IMAGE"; setElementCreation(newElem)}}>
+                  <button title="Add image" className="normal-button" onClick={() => {const newElem: ElementType = "IMAGE"; setElementCreation(newElem)}}>
                     <FontAwesomeIcon icon={faImage} size="2x" />
                   </button>
                   </>
@@ -508,45 +507,19 @@ function Presentation() {
                     .filter(sl => sl.number == slideNum && sl.elements)
                     .map(slide =>
                       slide.elements.map(element => {
+                        
                         if (element.elementType === "TEXTBLOCK") {
                           return (
-                            <div
-                              key={element.id}
-                              style={{
-                                position: "absolute",
-                                left: `${element.x}%`,
-                                top: `${element.y}%`,
-                                width: `${element.width}%`,
-                                height: `${element.height}%`,
-                                zIndex: element.layer,
-                                border: "1px solid rgba(0,0,0,0.2)",
-                              }}
-                              onMouseDown={(e) => startDrag(element, e)}
-                              // onMouseUp={() => setDragging(null)}
-                              onMouseMove={dragElement}
-                              onDoubleClick={() => {
-                                setElementCreation(element.elementType);
-                                setEditElement(element);
-                              }}
+                            <SlideElement
+                            element={element}
+                            onMouseDown={(e) => startDrag(element, e)}
+                            // onMouseUp={() => setDragging(null)}
+                            onMouseMove={dragElement}
+                            onDoubleClick={() => {
+                              setElementCreation(element.elementType);
+                              setEditElement(element);
+                            }}
                             >
-                              {["tl", "tr", "bl", "br"].map(corner => (
-                                <div
-                                  key={corner}
-                                  style={{
-                                    position: "absolute",
-                                    width: 5,
-                                    height: 5,
-                                    background: "black",
-                                    ...(corner === "tl" && { top: -4, left: -4 }),
-                                    ...(corner === "tr" && { top: -4, right: -4 }),
-                                    ...(corner === "bl" && { bottom: -4, left: -4 }),
-                                    ...(corner === "br" && { bottom: -4, right: -4 }),
-                                    cursor: "nwse-resize",
-                                  }}
-                                  onMouseDown={(e) => e.stopPropagation()}
-                                />
-                              ))}
-
                               <p
                                 style={{
                                   width: "100%",
@@ -559,7 +532,8 @@ function Presentation() {
                               >
                                 {element.text}
                               </p>
-                            </div>
+                            </SlideElement>
+
                           );
                         }
 

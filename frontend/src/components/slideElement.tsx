@@ -1,0 +1,42 @@
+
+
+function SlideElement({ element, children }) {
+  
+  console.log(`rerun`);
+
+  return (
+    <div
+      key={element.id}
+      style={{
+        position: "absolute",
+        left: `${element.x}%`,
+        top: `${element.y}%`,
+        width: `${element.width}%`,
+        height: `${element.height}%`,
+        zIndex: element.layer,
+        border: "1px solid rgba(0,0,0,0.2)",
+      }}
+    >
+      {["tl", "tr", "bl", "br"].map(corner => (
+      <div
+        key={corner}
+        style={{
+        position: "absolute",
+        width: 5,
+        height: 5,
+        background: "black",
+        ...(corner === "tl" && { top: -4, left: -4 }),
+        ...(corner === "tr" && { top: -4, right: -4 }),
+        ...(corner === "bl" && { bottom: -4, left: -4 }),
+        ...(corner === "br" && { bottom: -4, right: -4 }),
+        cursor: "nwse-resize",
+        }}
+        onMouseDown={(e) => e.stopPropagation()}
+      />
+      ))}
+      { children }
+    </div>
+  )
+}
+
+export default SlideElement;
