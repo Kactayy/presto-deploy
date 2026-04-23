@@ -49,6 +49,8 @@ export default function CreatePresentation({ onClose }) {
         name: name,
         description: description,
         thumbnail: image || null,
+        backgroundColor: '#FFF',
+        backgroundImage:  null,
         slides: [], 
       });
 
@@ -83,7 +85,7 @@ export default function CreatePresentation({ onClose }) {
         <p>Description</p>
         <input type="text" id="create-presentation-description" placeholder="..." onChange={e => setDescription(e.target.value)}></input>
         <br></br>
-        <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
+        <input type="file" id="create-presentation-image" onChange={e => handleThumbnail(e.target.files)}></input>
         <br></br>
 
         <button id="create-presentation-submit" className='form-submit'>Submit</button>

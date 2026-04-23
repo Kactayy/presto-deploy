@@ -93,7 +93,7 @@ function Presentation() {
       }
     }
     loadPresentation();
-  }, []);
+  }, [slideNumber]);
 
   useEffect(() => {
     if (presentation) {
@@ -105,7 +105,7 @@ function Presentation() {
         }
       }
     }
-  }, [presentation]);
+  }, [presentation, slideNumber]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -647,9 +647,13 @@ function Presentation() {
                   <div
                   id="slide-canvas"
                   ref={canvasRef}
-                  {...(slide?.color && {
-                    style: { backgroundColor: slide.color }
-                  })}
+                  style={
+                    slide?.backgroundImage
+                      ? { backgroundImage: `url(${slide.backgroundImage})` }
+                      : slide?.backgroundColor
+                        ? { backgroundColor: slide.backgroundColor }
+                        : {}
+                  }
                   >
                     { presentation && slide && slide.elements &&
                       slide.elements.map(element => {

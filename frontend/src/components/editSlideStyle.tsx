@@ -6,36 +6,34 @@ import { useStore } from "../context/store";
 import { fileToBase64, urlToBase64 } from '../helpers/helper';
 
 export default function CreateElement ({ presentationId, onClose, setPresentation, slide }) {
-  const [color, setColor] = useState(slide?.color ?? '#FFF');
-  const [image, setImage] = useState<File | null>(null);
+  const [color, setColor] = useState(slide?.backgroundColor ?? '#FFF');
+  const [image, setImage] = useState<File | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState('');
 
   // const { token } = useAuth();
   const { doStore } = useStore();
 
-  const submitCreateElement = async (e) => {
+  const submitEditStyle = async (e) => {
     e.preventDefault();
-    if (elementType === "TEXTBLOCK" && text === "") {
-      setErrorMessage("'Text' cannot be empty.");
-      return;
-    }
+    // if (elementType === "TEXTBLOCK" && text === "") {
+    //   setErrorMessage("'Text' cannot be empty.");
+    //   return;
+    // }  
 
     let imageFile = undefined;
-    if (elementType === "IMAGE") {
-      if (image != null) {
-        imageFile = await fileToBase64(image);
-      } else {
-        if (slide != null) {
-          imageFile = slide.image;
-        }
+    if (image != null) {
+      imageFile = await fileToBase64(image);
+    } else {
+      if (slide != null) {
+        imageFile = slide.image;
       }
     }
 
     // const TheId = crypto.randomUUID();
     const NewSlide = {
       ...slide,
-      color: elementType === "TEXTBLOCK" ? color: undefined,
-      image: imageFile,
+      backgroundColor: color,
+      backgroundImage: imageFile,
     }
     
     const doMofiy = (newData) => {
@@ -51,7 +49,7 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
                 slides: pres.slides.map(sl => {
                     return sl.number == slide.number
                         ? NewSlide
-                        : slide
+                        : sl
                 })
               }
               : pres
@@ -97,7 +95,7 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
         <input type="file" title="Choose image" onChange={e => handleImage(e.target.files)}></input>
           
         <div id="cancel-confirm-buttons">
-          <button title="Confirm deletion" className="standard-button" onClick={submitCreateElement}>Confirm</button>
+          <button title="Confirm deletion" className="standard-button" onClick={submitEditStyle}>Confirm</button>
           <button title="Cancel" className="cancel-button" onClick={onClose}>Cancel</button>
         </div>
       </div>

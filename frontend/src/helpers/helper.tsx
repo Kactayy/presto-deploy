@@ -34,7 +34,8 @@ export type Presentation = {
 
 export type Slide = {
   number: number,
-  color: string | undefined,
+  backgroundColor: string | undefined,
+  backgroundImage: string | undefined,
   image: string | undefined,
   elements: Element[],
 };
