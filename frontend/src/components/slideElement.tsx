@@ -12,6 +12,7 @@ function SlideElement({ element, children, editElement, startDrag, selectedEleme
   return (
     <div
       key={element.id}
+      className="slide-element"
       style={{
         position: "absolute",
         left: `${element.x}%`,

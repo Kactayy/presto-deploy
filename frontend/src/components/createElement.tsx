@@ -179,54 +179,57 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       <div id="create-element-form" className="default-form">
         <h3>{getTitle()}</h3>
         <p className="error-text">{errorMessage}</p>
-        { elementType === "TEXTBLOCK" &&
-        <>
-          <p>Text</p>
-          <input type="text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
-          <p>Font Size</p>
-          <input type="text" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
-          <p>Color (HEX)</p>
-          <input type="text" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
-          <p>Font Family</p>
-          <select value={fontFamily} onChange={e => setFontFamily(e.target.value)}>
-            <option value="arial">Arial</option>
-            <option value="serif">Serif</option>
-            <option value="sans-serif">Sans Serif</option>
-            <option value="georgia">Georgia</option>
-            <option value="inter">Inter</option>
-            <option value="roboto">Roboto</option>
-          </select>
-        </>
-        }
-        { elementType === "IMAGE" &&
-        <>
-          <p>Image</p>
-          <input type="file" title="Choose image" onChange={e => handleImage(e.target.files)}></input>
-          <p>Image URL</p>
-          <input type="text" placeholder="https://myfileurl.com" onChange={e => handleImageURL(e.target.value)}></input>
-          <p>Image Description</p>
-          <input type="text" placeholder="picture of a house" onChange={e => setText(e.target.value)}></input>
-        </>
-        }
-        { !element &&
-        <>
-          <p>Width</p>  
-          <input type="text" value={width} placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
-          <p>Height</p>
-          <input type="text" value={height} placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>
-          <div id="element-position-flex">
-            <p>X:</p>
-            <input type="text" value={xPosition} placeholder="1-100" onChange={e => setXPosition(Number(e.target.value))}></input>
-            <p>Y:</p>
-            <input type="text" value={yPosition} placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
+        <div id="create-element-flex">
+          <div id="create-element-left">
+            { elementType === "TEXTBLOCK" &&
+            <>
+              <p>Text</p>
+              <input type="text" id="create-element-text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
+              <p>Font Size</p>
+              <input type="text" id="create-element-fontsize" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
+              <p>Color (HEX)</p>
+              <input type="text" id="create-element-color" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
+              <p>Font Family</p>
+              <select value={fontFamily} onChange={e => setFontFamily(e.target.value)}>
+                <option value="arial">Arial</option>
+                <option value="serif">Serif</option>
+                <option value="sans-serif">Sans Serif</option>
+                <option value="georgia">Georgia</option>
+                <option value="inter">Inter</option>
+                <option value="roboto">Roboto</option>
+              </select>
+            </>
+            }
+            { elementType === "IMAGE" &&
+            <>
+              <p>Image</p>
+              <input type="file" title="Choose image" onChange={e => handleImage(e.target.files)}></input>
+              <p>Image URL</p>
+              <input type="text" placeholder="https://myfileurl.com" onChange={e => handleImageURL(e.target.value)}></input>
+              <p>Image Description</p>
+              <input type="text" placeholder="picture of a house" onChange={e => setText(e.target.value)}></input>
+            </>
+            }
+            <p>Layer</p>
+            <input type="text" value={layer} placeholder="0-999" onChange={e => setLayer(Number(e.target.value))}></input>
           </div>
-        </>
-        }
-        <p>Layer</p>
-        <input type="text" value={layer} placeholder="0-999" onChange={e => setLayer(Number(e.target.value))}></input>
-        
+          { !element &&
+          <div id="create-element-right">
+            <p>Width</p>  
+            <input type="text" value={width} placeholder="1-100" onChange={e => setWidth(Number(e.target.value))}></input>
+            <p>Height</p>
+            <input type="text" value={height} placeholder="1-100" onChange={e => setHeight(Number(e.target.value))}></input>
+            <div id="element-position-flex">
+              <p>X:</p>
+              <input type="text" value={xPosition} placeholder="1-100" onChange={e => setXPosition(Number(e.target.value))}></input>
+              <p>Y:</p>
+              <input type="text" value={yPosition} placeholder="1-100" onChange={e => setYPosition(Number(e.target.value))}></input>
+            </div>
+          </div>
+          }
+        </div>
         <div id="cancel-confirm-buttons">
-          <button title="Confirm deletion" className="standard-button" onClick={submitCreateElement}>Confirm</button>
+          <button title="Confirm creation" className="standard-button" onClick={submitCreateElement}>Confirm</button>
           <button title="Cancel" className="cancel-button" onClick={onClose}>Cancel</button>
         </div>
       </div>
