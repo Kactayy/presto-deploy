@@ -30,7 +30,7 @@ function Login() {
       setErrorMessage("Invalid email address format.");
       return;
     }
-    submitLogin(loginBody)
+    submitLogin(loginBody);
   }
 
   // const login = async () => {

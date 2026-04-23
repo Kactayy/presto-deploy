@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import './App.css';
 import axios from 'axios';
 import Register from './pages/register';
@@ -22,7 +22,7 @@ function App() {
   }, []);
 
   return (
-    <AuthProvider>
+    <AuthProvider path={useLocation().pathname}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />

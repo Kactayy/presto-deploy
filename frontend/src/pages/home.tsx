@@ -14,8 +14,8 @@ function Home() {
       <div id="welcome-auth-options">
         { token === '' ? (
             <>
-              <button className="standard-button" onClick={() => navigate('/login')}>Sign In</button>
-              <button className="standard-button" onClick={() => navigate('/register')}>Register</button>
+              <button title="Go to login page" className="standard-button" onClick={() => navigate('/login')}>Sign In</button>
+              <button title="Go to register page" className="standard-button" onClick={() => navigate('/register')}>Register</button>
             </>
           ) : (
             <button className="standard-button" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>

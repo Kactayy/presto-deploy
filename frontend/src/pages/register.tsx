@@ -40,7 +40,7 @@ function Register() {
       setErrorMessage("Invalid email address format.");
       return;
     }
-    submitRegister(registerBody)
+    submitRegister(registerBody);
   }
 
   // const register = async () => {

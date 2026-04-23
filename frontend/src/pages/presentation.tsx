@@ -63,6 +63,9 @@ function Presentation() {
   const { doStore } = useStore();
 
   useEffect(() => {
+    // if (token === '') {
+    //   navigate('/');
+    // }
     const loadPresentation = async () => {
       try {
         // console.log(`the tokey: ${token}`);
@@ -564,7 +567,7 @@ function Presentation() {
     setEditStyles(false);
   }
 
-  const slide = presentation.slides.find(sl => sl.number === slideNum);
+  const slide = presentation?.slides?.find(sl => sl.number === slideNum) ?? null;
   
   return (
     <>
@@ -577,7 +580,7 @@ function Presentation() {
         >
           <div id="presentation-header">
             <div>
-              <button title="Add slide" className="normal-button" onClick={() => navigate(`/dashboard`)}>
+              <button title="Return to dashboard" className="normal-button" onClick={() => navigate(`/dashboard`)}>
                 <FontAwesomeIcon icon={faArrowRightToBracket} size="2x" />
               </button>
               { presentation ?
@@ -585,12 +588,12 @@ function Presentation() {
                     { editPresentation ?
                       <div id="presentation-details">
                         <div id="presentation-name">
-                          <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} ></input>
+                          <input type="text" id="edit-presentation-name" value={editedName} onChange={(e) => setEditedName(e.target.value)} ></input>
                           <button title="Submit changes" className="normal-button" onClick={handleEditSubmit}>
                             <FontAwesomeIcon icon={faCircleCheck} size="2x" />
                           </button>
                         </div>
-                        <input type="text" value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} ></input>
+                        <input type="text" id="edit-presentation-description" value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} ></input>
                         <div id="thumbnail-edit">
                           <p>Change thumbnail: </p>
                           <input type="file" onChange={e => handleThumbnail(e.target.files)}></input>
@@ -752,6 +755,7 @@ function Presentation() {
                   }
                   { presentation.slides.map(deckSlide => (
                     <button key={deckSlide.number}
+                    id={`slide-button-${deckSlide.number}`}
                     style={{
                       ...(slide.number === deckSlide.number && {border: "4px solid #999"}),
                     }}

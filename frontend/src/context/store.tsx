@@ -10,6 +10,9 @@ export function useStore() {
   const navigate = useNavigate();
 
   const doStore = async (modifyFunction, onSuccess?) => {
+    if (token === '') {
+      navigate('/');
+    }
     try {
       const storeGetResponse = await axios.get(`${backendConfig.BACKEND_URL}/store`,
         {

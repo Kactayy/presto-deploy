@@ -48,6 +48,10 @@ function Dashboard() {
   }
 
   useEffect(() => {
+    console.log(`the token in dashy: ${token}`)
+    if (token === '') {
+      return;
+    }
     loadPresentations();
   }, [showCreatePresentation]);
 

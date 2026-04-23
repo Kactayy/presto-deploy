@@ -4,10 +4,10 @@ import { createContext, useState, useEffect, useContext } from 'react';
 import backendConfig from '../../backend.config.json';
 
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children, path }) {
   const [token, setToken] = useState(() => {
     return localStorage.getItem('token') || '';
-  });
+  }); 
 
   const navigate = useNavigate();
 
@@ -18,7 +18,9 @@ export function AuthProvider({ children }) {
     //   setToken(maybeToken);
     // } else {
       console.log(`there is NO token >:(`);
-      navigate('/login');
+      if (path !== '/' || path !== '/login' || path !== '/register') {
+        navigate('/');
+      }
     }
   }, []);
 
