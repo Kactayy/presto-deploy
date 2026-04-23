@@ -528,6 +528,7 @@ function Presentation() {
     savePresentation();
   }
 
+  // begin resizing of element
   const startResize = (element: Element, corner, e: React.MouseEvent) => {
     if (!canvasRef || !canvasRef.current) return;
 
