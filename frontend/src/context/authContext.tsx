@@ -4,7 +4,7 @@ import { createContext, useState, useEffect, useContext } from 'react';
 import backendConfig from '../../backend.config.json';
 
 
-export function AuthProvider({ children, path }) {
+export function AuthProvider({ children, path }: { children: React.ReactNode; path: string }) {
   const [token, setToken] = useState(() => {
     return localStorage.getItem('token') || '';
   }); 
@@ -18,20 +18,20 @@ export function AuthProvider({ children, path }) {
     //   setToken(maybeToken);
     // } else {
       console.log(`there is NO token >:(`);
-      if (path !== '/' || path !== '/login' || path !== '/register') {
+      if (path !== '/' && path !== '/login' && path !== '/register') {
         navigate('/');
       }
     }
   }, []);
 
-  function onAuth(gotToken) {
+  function onAuth(gotToken: string) {
     console.log(`we logged in to get token: `, gotToken);
     localStorage.setItem('token', gotToken);
     setToken(gotToken);
     navigate('/dashboard');
   }
 
-  const submitRegister = async (body) => {
+  const submitRegister = async (body: any) => {
     try {
       const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, body);
       const token = response.data.token;
@@ -46,7 +46,7 @@ export function AuthProvider({ children, path }) {
     }
   }
 
-  const submitLogin = async (body) => {
+  const submitLogin = async (body: any) => {
     console.log(`The what login try`);
     try {
       const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/login`, body);

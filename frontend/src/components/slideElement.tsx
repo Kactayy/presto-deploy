@@ -1,4 +1,4 @@
-
+import { type Element } from '../helpers/helper';
 
 
 // type Drag = {
@@ -6,7 +6,7 @@
 //   yOffset: Number,
 // }
 
-function SlideElement({ element, children, editElement, startDrag, selectedElement, isSelected, startResize }) {
+function SlideElement({ element, children, editElement, startDrag, selectedElement, isSelected, startResize }: { element: Element; children: React.ReactNode; editElement: () => void; startDrag: (element: any, e: React.MouseEvent<HTMLDivElement>) => void; selectedElement: () => void; isSelected: () => boolean; startResize: (element: Element, corner: "br" | "tl" | "tr" | "bl", e: React.MouseEvent) => void }) {
   
 
   return (
@@ -27,7 +27,7 @@ function SlideElement({ element, children, editElement, startDrag, selectedEleme
       onClick={(e) => { e.stopPropagation(); selectedElement(); }}
       onDoubleClick={editElement}
     >
-      {isSelected() && ["tl", "tr", "bl", "br"].map(corner => (
+      {isSelected() && (["tl", "tr", "bl", "br"] as const).map((corner) => (
       <div
         key={corner}
         style={{
@@ -47,6 +47,7 @@ function SlideElement({ element, children, editElement, startDrag, selectedEleme
           console.log('ondown in corner');
 
           startResize(element, corner, e);
+          
         }}
       />
       ))}

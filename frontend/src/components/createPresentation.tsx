@@ -1,30 +1,18 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
-import { fileToBase64 } from '../helpers/helper';
+import { fileToBase64, type StoreData } from '../helpers/helper';
 
-export default function CreatePresentation({ onClose }) {
+export default function CreatePresentation({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<File | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const { token } = useAuth();
   const { doStore } = useStore();
 
-  // const fileToBase64 = (file: File): Promise<string> => {
-  //   return new Promise((resolve, reject) => {
-  //     const reader = new FileReader();
-  //     reader.readAsDataURL(file);
-
-  //     reader.onload = () => resolve(reader.result as string);
-  //     reader.onerror = reject;
-  //   });
-  // };
-
-  const submitCreatePresentation = async (e) => {
+  const submitCreatePresentation = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (name === "") {
       setErrorMessage("Cannot have empty name.");
@@ -35,11 +23,11 @@ export default function CreatePresentation({ onClose }) {
       return;
     }
     
-    let image;
+    let image = null;
     if (file) {
       image = await fileToBase64(file);
     }
-    const doMofiy = (newData) => {
+    const doMofiy = (newData: StoreData) => {
       newData.store.presentations = newData.store.presentations || [];
 
       const TheId = crypto.randomUUID();
@@ -48,9 +36,7 @@ export default function CreatePresentation({ onClose }) {
         id: TheId,
         name: name,
         description: description,
-        thumbnail: image || null,
-        backgroundColor: '#FFF',
-        backgroundImage:  null,
+        thumbnail: image || '',
         slides: [], 
       });
 
@@ -63,8 +49,8 @@ export default function CreatePresentation({ onClose }) {
     // onClose();
   }
 
-  const handleThumbnail = (files) => {
-    if (files[0]) {
+  const handleThumbnail = (files: FileList | null) => {
+    if (files && files[0]) {
       setFile(files[0]);
     }
   }

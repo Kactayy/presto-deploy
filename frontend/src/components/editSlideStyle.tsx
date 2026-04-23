@@ -1,11 +1,11 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 // import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
 // import type { SlideElement, SlideElementType } from "../helpers/helper";
-import { fileToBase64, urlToBase64 } from '../helpers/helper';
+import { fileToBase64, type Presentation, type Slide, type StoreData } from '../helpers/helper';
 
-export default function CreateElement ({ presentationId, onClose, setPresentation, slide }) {
+
+export default function CreateElement ({ presentationId, onClose, setPresentation, slide }: { presentationId: string; onClose: () => void; setPresentation: (presentation: Presentation) => void; slide: Slide }) {
   const [color, setColor] = useState(slide?.backgroundColor ?? '#FFF');
   const [image, setImage] = useState<File | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState('');
@@ -13,12 +13,11 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
   // const { token } = useAuth();
   const { doStore } = useStore();
 
-  const submitEditStyle = async (e) => {
-    e.preventDefault();
-    // if (elementType === "TEXTBLOCK" && text === "") {
-    //   setErrorMessage("'Text' cannot be empty.");
-    //   return;
-    // }  
+  const submitEditStyle = async () => {
+    if (color === "" && image == null) {
+      setErrorMessage("Please provide either a color or an image.");
+      return;
+    }
 
     let imageFile = undefined;
     if (image != null) {
@@ -36,7 +35,7 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
       backgroundImage: imageFile,
     }
     
-    const doMofiy = (newData) => {
+    const doMofiy = (newData: StoreData) => {
 
       const updatedData = {
         ...newData,
@@ -60,9 +59,9 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
       return updatedData;
     }
 
-    const onSuccess = (newData) => {
+    const onSuccess = (newData: StoreData ) => {
     //   navigate(`/presentation/${presentationId}/${slideNumber}`);
-      newData.store.presentations.forEach((pres) => {
+      newData.store.presentations.forEach((pres: Presentation) => {
         if (pres.id === presentationId) {
           setPresentation(pres);
         }

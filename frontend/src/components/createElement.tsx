@@ -3,14 +3,14 @@ import { useState } from "react";
 // import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
 // import type { SlideElement, SlideElementType } from "../helpers/helper";
-import { fileToBase64, urlToBase64 } from '../helpers/helper';
+import { fileToBase64, urlToBase64, type StoreData, type Element, type ElementType, type Presentation } from '../helpers/helper';
 
-export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }) {
+export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }: { elementType: ElementType; presentationId: string; slideNumber: number; onClose: () => void; setPresentation: (presentation: Presentation) => void; element: Element | null }) {
   const [text, setText] = useState(element?.text ?? '');
   const [color, setColor] = useState(element?.color ?? '#000');
   const [fontFamily, setFontFamily] = useState(element?.fontFamily ?? '');
   const [imageURL, setImageURL] = useState('');
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<File | null>(null);
   const [fontSize, setFontSize] = useState(element?.fontSize ?? 10);
   const [height, setHeight] = useState(element?.height ?? 10);
   const [width, setWidth] = useState(element?.width ?? 10);
@@ -23,14 +23,13 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
   const navigate = useNavigate();
   const { doStore } = useStore();
 
-  const submitCreateElement = async (e) => {
-    e.preventDefault();
+  const submitCreateElement = async () => {
     if (elementType === "TEXTBLOCK" && text === "") {
       setErrorMessage("'Text' cannot be empty.");
       return;
     }
-    if (elementType === "TEXTBLOCK" && fontSize === "") {
-      setErrorMessage("Font size cannot be empty.");
+    if (elementType === "TEXTBLOCK" && fontSize <= 0 || fontSize >= 100) {
+      setErrorMessage("Font size must be between 1-99.");
       return;
     }
     if (elementType === "TEXTBLOCK" && color === "") {
@@ -93,7 +92,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       layer: layer,
     }
     
-    const doMofiy = (newData) => {
+    const doMofiy = (newData: StoreData) => {
 
       const updatedData = {
         ...newData,
@@ -137,9 +136,9 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
       return updatedData;
     }
 
-    const onSuccess = (newData) => {
+    const onSuccess = (newData: StoreData) => {
       navigate(`/presentation/${presentationId}/${slideNumber}`);
-      newData.store.presentations.forEach((pres) => {
+      newData.store.presentations.forEach((pres: Presentation) => {
         if (pres.id === presentationId) {
           setPresentation(pres);
         }
@@ -150,8 +149,8 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
     doStore(doMofiy, onSuccess);
   }
 
-  const handleImage = (files: File[]) => {
-    if (files[0]) {
+  const handleImage = (files: FileList | null) => {
+    if (files && files[0]) {
       setImage(files[0]);
     }
   }
@@ -186,7 +185,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
               <p>Text</p>
               <input type="text" id="create-element-text" value={text} placeholder="my text" onChange={e => setText(e.target.value)}></input>
               <p>Font Size</p>
-              <input type="text" id="create-element-fontsize" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(e.target.value)}></input>
+              <input type="text" id="create-element-fontsize" value={fontSize} placeholder="0.1-20.0" onChange={e => setFontSize(Number(e.target.value))}></input>
               <p>Color (HEX)</p>
               <input type="text" id="create-element-color" value={color} placeholder="#abc123" onChange={e => setColor(e.target.value)}></input>
               <p>Font Family</p>

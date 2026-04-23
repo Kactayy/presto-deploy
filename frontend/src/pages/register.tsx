@@ -18,7 +18,7 @@ function Register() {
     name,
   }
 
-  const doSubmitRegister = (e) => {
+  const doSubmitRegister = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (email === "") {
       setErrorMessage("Cannot have empty email.");
@@ -42,18 +42,6 @@ function Register() {
     }
     submitRegister(registerBody);
   }
-
-  // const register = async () => {
-  //     const response = await axios.post(`${backendConfig.BACKEND_URL}/admin/auth/register`, {
-  //         email,
-  //         password,
-  //         name
-  //     });
-  //     const token = response.data.token;
-  //     if (token) {
-  //         onRegisterSuccess(token);
-  //     }
-  // }
 
   return (
     <form id="login-form" onSubmit={doSubmitRegister}>

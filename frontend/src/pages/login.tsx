@@ -1,7 +1,5 @@
-import axios from 'axios';
 import { useState } from 'react';
 import { Link } from "react-router-dom";
-import backendConfig from '../../backend.config.json';
 import { useAuth } from '../context/authContext';
 
 function Login() {
@@ -16,7 +14,7 @@ function Login() {
     password,
   }
 
-  const doSubmitLogin = (e) => {
+  const doSubmitLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (email === "") {
       setErrorMessage("Cannot have empty email.");

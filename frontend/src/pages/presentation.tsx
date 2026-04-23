@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from '../context/authContext';
 import backendConfig from '../../backend.config.json';
-import { fileToBase64, clamp } from '../helpers/helper';
+import { fileToBase64 } from '../helpers/helper';
 import type { Presentation, Slide, Element, ElementType } from '../helpers/helper';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -40,8 +40,14 @@ type ResizeState = {
   startHeight: number;
 };
 
-function Presentation() {
-  const [ presentation, setPresentation ] = useState<Presentation>(null);
+type StoreData = {
+  store: {
+    presentations: Presentation[];
+  }
+}
+
+function PresentationPage() {
+  const [ presentation, setPresentation ] = useState<Presentation | null>(null);
   const [ slideNum, setSlideNum ] = useState(0);
   const [ editPresentation, setEditPresentation ] = useState(false);
   const [ editStyles, setEditStyles ] = useState(false);
@@ -50,7 +56,7 @@ function Presentation() {
   const [ editElement, setEditElement ] = useState<Element | null>(null);
   const [editedName, setEditedName] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
-  const [file, setFile] = useState<string>(null);
+  const [file, setFile] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [selectedElement, setSelectedElement] = useState('');
   const [dragging, setDragging] = useState<Drag | null>(null);
@@ -77,7 +83,7 @@ function Presentation() {
           }
         );
         console.log(`the response: ${storeGetResponse.data.store.presentations[0].name}`);
-        storeGetResponse.data.store.presentations.forEach((pres) => {
+        storeGetResponse.data.store.presentations.forEach((pres: Presentation) => {
           if (pres.id === presentationId) {
             setPresentation( pres );
             if (pres.slides[Number(slideNumber)]) {
@@ -108,7 +114,7 @@ function Presentation() {
   }, [presentation, slideNumber]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") {
         nextSlide();
       } else if (e.key === "ArrowLeft") {
@@ -125,8 +131,8 @@ function Presentation() {
   
 
   const startEditing = () => {
-    setEditedName(presentation.name);
-    setEditedDescription(presentation.description);
+    setEditedName(presentation?.name || '');
+    setEditedDescription(presentation?.description || '');
     setEditPresentation(true);
   };
 
@@ -139,22 +145,17 @@ function Presentation() {
       setEditPresentation(false);
       return;
     }
-    const newPresentation = {
+    if (!presentation) {
+      return;
+    }
+    const newPresentation: Presentation = {
       ...presentation,
       name: editedName,
       description: editedDescription,
+      ...(file && { thumbnail: file }),
     }
 
-    if (file) {
-      newPresentation.thumbnail = file;
-    }
-
-    const modify = (newData) => {
-      // newData.store.presentations.forEach(pres => {
-      //   if (pres.id === presentationId) {
-
-      //   }
-      // })
+    const modify = (newData: StoreData) => {
       newData.store.presentations = [
         ...newData.store.presentations,
         newPresentation
@@ -170,10 +171,13 @@ function Presentation() {
   };
 
 
-  const addSlide = async (addSlideNum) => {
-    const doMofiy = (newData) => {
-      const newSlide = {
+  const addSlide = async (addSlideNum: number) => {
+    const doMofiy = (newData: StoreData) => {
+      const newSlide: Slide = {
         number: addSlideNum,
+        backgroundColor: "#FFF",
+        backgroundImage: undefined,
+        image: undefined,
         elements: []
       }
       if (presentation == null) {
@@ -191,9 +195,9 @@ function Presentation() {
       return newData;
     }
 
-    const onSuccess = (newData) => {
+    const onSuccess = (newData: StoreData) => {
       navigate(`/presentation/${presentationId}/${addSlideNum}`);
-      newData.store.presentations.forEach((pres) => {
+      newData.store.presentations.forEach((pres: Presentation) => {
         if (pres.id === presentationId) {
           pres.slides.forEach(aSlide => {
             if (aSlide.number === addSlideNum) {
@@ -212,15 +216,15 @@ function Presentation() {
   }
 
   const handleDelete = async () => {
-    const doDelete = (newData) => {
+    const doDelete = (newData: StoreData) => {
       // newData.store.presentations = newData.store.presentations ?? [];
       newData.store.presentations = newData.store.presentations.filter( pres => pres.id !== presentationId);
       return newData;
     }
 
-    const onSuccess = (newData) => {
+    const onSuccess = (newData: StoreData) => {
       navigate(`/dashboard`);
-      newData.store.presentations.forEach(pres => {
+      newData.store.presentations.forEach((pres: Presentation) => {
         if (pres.id !== presentationId) {
           setPresentation(pres);
         }
@@ -230,21 +234,22 @@ function Presentation() {
     doStore(doDelete, onSuccess);
   }
 
-  const handleThumbnail = async (files : File[]) => {
-    
-    if (files[0]) {
+  const handleThumbnail = async (files : FileList | null) => {
+
+    if (files && files[0]) {
       const convertedFile = await fileToBase64(files[0]);
       setFile(convertedFile);
     }
   }
 
   const handleDeleteSlide = async () => {
+    if (presentation == null) return;
     if (presentation.slides.length === 1) {
       showDeleteConfirmation();
       return;
     }
 
-    const doDelete = (newData) => {
+    const doDelete = (newData: StoreData) => {
       newData.store.presentations = newData.store.presentations.map(pres =>
         pres.id === presentationId
           ? {
@@ -276,8 +281,8 @@ function Presentation() {
       return newData;
     }
 
-    const onSuccess = (newData) => {
-      newData.store.presentations.forEach((pres) => {
+    const onSuccess = (newData: StoreData) => {
+      newData.store.presentations.forEach((pres: Presentation) => {
         if (pres.id === presentationId) {
           setPresentation(pres);
         }
@@ -297,18 +302,21 @@ function Presentation() {
 
 
   const nextSlide = () => {
+    if (presentation == null) return;
     if (slideNum < presentation.slides.length - 1 ) {
       navigate(`/presentation/${presentation.id}/${slideNum+1}`);
     }
   }
 
   const prevSlide = () => {
+    if (presentation == null) return;
     if (slideNum > 0) {
       navigate(`/presentation/${presentation.id}/${slideNum-1}`);
     }
   }
   
   const updateElementPosition = (id: string, x: number, y: number, width: number, height: number) => {
+    if (presentation == null) return;
     const updatedPresentation =
     {
       ...presentation,
@@ -355,7 +363,7 @@ function Presentation() {
   };
 
   const dragElement = useCallback((e: React.MouseEvent) => {
-    if (!canvasRef.current) return;
+    if (!dragging || !presentation || !canvasRef.current) return;
     e.stopPropagation();
 
     const canvas = canvasRef.current.getBoundingClientRect();
@@ -387,7 +395,7 @@ function Presentation() {
   }, [dragging]);
 
   const resizeElement = useCallback((e: React.MouseEvent) => {
-    if (!canvasRef.current) return;
+    if (!resizing || !presentation || !canvasRef.current) return;
     e.stopPropagation();
 
     const canvas = canvasRef.current.getBoundingClientRect();
@@ -520,7 +528,7 @@ function Presentation() {
     updateElementPosition(resizing.id, newX, newY, newWidth, newHeight);
   }, [resizing]);
 
-  const stopDragging = (e: React.MouseEvent) => {
+  const stopDragging = () => {
     setDragging(null);
     setSelectedElement('');
     setResizing(null);
@@ -529,7 +537,7 @@ function Presentation() {
   }
 
   // begin resizing of element
-  const startResize = (element: Element, corner, e: React.MouseEvent) => {
+  const startResize = (element: Element, corner: "br" | "tl" | "tr" | "bl", e: React.MouseEvent) => {
     if (!canvasRef || !canvasRef.current) return;
 
     console.log(`rezing starting`);
@@ -547,13 +555,15 @@ function Presentation() {
   };
 
   const savePresentation = () => {
-    const elemUpdate = (newData) => {
-      newData.store.presentations = newData.store.presentations.map(pres =>
+    if (!presentation) return;
+    const elemUpdate = (newData: StoreData) => {
+      newData.store.presentations = newData.store.presentations || [];
+      newData.store.presentations = newData.store.presentations.map((pres: Presentation) =>
         pres.id === presentationId
           ? presentation
           : pres
       );
-      
+
       return newData;
     }
 
@@ -801,7 +811,7 @@ function Presentation() {
               </div>
             </div>
           }
-          { elementCreation !== null &&
+          { presentationId && elementCreation !== null &&
             <CreateElement
             presentationId={presentationId}
             slideNumber={slideNum}
@@ -810,12 +820,12 @@ function Presentation() {
             element={editElement}
             elementType={elementCreation}/>
           }
-          { editStyles &&
+          { presentationId && slide && presentation && editStyles &&
             <EditSlideStyle
             presentationId={presentationId}
             onClose={closeSlideStyling}
             setPresentation={setPresentation}
-            slide={presentation.slides.find(sl => sl.number === slideNum)}
+            slide={slide}
             />
           }
         </div>
@@ -823,4 +833,4 @@ function Presentation() {
   );
 }
 
-export default Presentation;
+export default PresentationPage;

@@ -421,13 +421,13 @@
   align-items: center;
 }
 
-#delete-presentation-form {
-}
+/* #delete-presentation-form {
+} */
 
 
 /* create element form */
-#create-element-form {
-}
+/* #create-element-form {
+} */
 
 
 
@@ -472,5 +472,5 @@
   display: flex;
   flex-direction: row;
   justify-content: center;
-  column-gap: 16px;
+  column-gap: 16px; 
 }

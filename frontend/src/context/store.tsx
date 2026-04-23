@@ -9,7 +9,7 @@ export function useStore() {
   
   const navigate = useNavigate();
 
-  const doStore = async (modifyFunction, onSuccess?) => {
+  const doStore = async (modifyFunction: (data: any) => any, onSuccess?: (data: any) => void) => {
     if (token === '') {
       navigate('/');
     }

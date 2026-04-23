@@ -4,7 +4,7 @@ import backendConfig from '../../backend.config.json';
 import Header from "../components/header";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSquarePlus } from '@fortawesome/free-regular-svg-icons';
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import CreatePresentation from "../components/createPresentation";
 
