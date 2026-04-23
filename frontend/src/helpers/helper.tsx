@@ -55,11 +55,11 @@ export type Element = {
   color: string,
 };
 
-type StoreData = {
+export type StoreData = {
   store: {
     presentations: Presentation[];
   }
-}
+};
 
 // export const SlideElementType = {
 //   TEXTBLOCK: 0,

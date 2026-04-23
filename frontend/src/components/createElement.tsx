@@ -3,7 +3,7 @@ import { useState } from "react";
 // import { useAuth } from '../context/authContext';
 import { useStore } from "../context/store";
 // import type { SlideElement, SlideElementType } from "../helpers/helper";
-import { fileToBase64, urlToBase64, type StoreData, type Element, type ElementType, type Presentation } from '../helpers/helper';
+import { fileToBase64, urlToBase64, type StoreData, type Element, type ElementType, type Presentation, type Slide } from '../helpers/helper';
 
 export default function CreateElement ({ elementType, presentationId, slideNumber, onClose, setPresentation, element }: { elementType: ElementType; presentationId: string; slideNumber: number; onClose: () => void; setPresentation: (presentation: Presentation) => void; element: Element | null }) {
   const [text, setText] = useState(element?.text ?? '');
@@ -98,11 +98,11 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
         ...newData,
         store: {
           ...newData.store,
-          presentations: newData.store.presentations.map(pres => {
+          presentations: newData.store.presentations.map((pres: Presentation) => {
             return pres.id === presentationId
               ? {
                 ...pres,
-                slides: pres.slides.map(slide => {
+                slides: pres.slides.map((slide: Slide) => {
                   if (element == null) {
                     return slide.number == slideNumber
                       ? {
@@ -118,7 +118,7 @@ export default function CreateElement ({ elementType, presentationId, slideNumbe
                     return slide.number == slideNumber
                       ? {
                         ...slide,
-                        elements: slide.elements.map(elem => {
+                        elements: slide.elements.map((elem: Element) => {
                           return elem.id === element.id
                             ? NewElement
                             : elem

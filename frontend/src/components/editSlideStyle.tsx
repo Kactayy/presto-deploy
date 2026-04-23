@@ -41,11 +41,11 @@ export default function CreateElement ({ presentationId, onClose, setPresentatio
         ...newData,
         store: {
           ...newData.store,
-          presentations: newData.store.presentations.map(pres => {
+          presentations: newData.store.presentations.map((pres: Presentation) => {
             return pres.id === presentationId
               ? {
                 ...pres,
-                slides: pres.slides.map(sl => {
+                slides: pres.slides.map((sl: Slide) => {
                     return sl.number == slide.number
                         ? NewSlide
                         : sl
